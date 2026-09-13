@@ -15,6 +15,7 @@ var (command, xargs) = CommandLine.Run<ICommand>([
         ("fonts-all-html", typeof(FontsAllHtml)),
         ("font-list", typeof(FontList)),
         ("font-dump", typeof(FontDump)),
+        ("gsub-html", typeof(GSubHtml)),
         ("font-export", typeof(FontExport)),
         ("cff-charstrings", typeof(CffCharStrings)),
         ("color-dump", typeof(ColorDump)),

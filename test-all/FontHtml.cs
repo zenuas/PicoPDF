@@ -23,7 +23,6 @@ public class FontHtml : SvgOutput
                 [.. args.Select(x => x.ToUtf32CharArray()).Flatten().Select(x => font.CharToGID(x))]);
     }
 
-
     public void OutputHtml(IOpenTypeFont font, IEnumerable<uint> gids)
     {
         var name = font.Name.NameRecords.FindFirstOrNullValue(x => x.NameRecord.NameID == NameIDs.FontFamilyName)?.Name ?? font.PostScriptName;
