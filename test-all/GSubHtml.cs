@@ -105,7 +105,19 @@ public class GSubHtml : SvgOutput
                             }
 
                         case SingleSubstFormat2 x:
-                            break;
+                            {
+                                var old_gid = CoverageToGID(x.Coverage);
+                                var new_gid = x.Convert(old_gid)!.Value;
+
+                                before_gid = old_gid.ToString(CultureInfo.InvariantCulture);
+                                before_char = GIDToString(gid_to_char, [old_gid]);
+                                after_gid = new_gid.ToString(CultureInfo.InvariantCulture);
+                                after_char = GIDToString(gid_to_char, [new_gid]);
+
+                                before_outline = GIDToSvg(font, gid_to_char, [old_gid]);
+                                after_outline = GIDToSvg(font, gid_to_char, [new_gid]);
+                                break;
+                            }
 
                         case MultipleSubstFormat1 x:
                             break;
