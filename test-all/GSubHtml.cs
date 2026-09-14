@@ -5,7 +5,9 @@ using OpenType.Tables.Subtable;
 using Pdf.Documents;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text;
 
 namespace PicoPDF.TestAll;
 
@@ -96,6 +98,9 @@ public class GSubHtml : SvgOutput
                                 before_char = GIDToString(gid_to_char, [old_gid]);
                                 after_gid = new_gid.ToString(CultureInfo.InvariantCulture);
                                 after_char = GIDToString(gid_to_char, [new_gid]);
+
+                                before_outline = GIDToSvg(font, gid_to_char, [old_gid]);
+                                after_outline = GIDToSvg(font, gid_to_char, [new_gid]);
                                 break;
                             }
 
@@ -176,5 +181,26 @@ public class GSubHtml : SvgOutput
 
         var s = char.ConvertFromUtf32(c);
         return XmpMetadata.Escape(s);
+    }
+
+    public string GIDToSvg(IOpenTypeFont font, IReadOnlyDictionary<uint, int> gid_to_char, uint[] gids)
+    {
+        using var mem = new MemoryStream();
+        using var buffer = new StreamWriter(mem);
+
+        OutputSvg(
+                font,
+                buffer,
+                [[.. gids.Select(x => (gid_to_char.TryGetValue(x, out var c) ? c : 0, x))]],
+                "c",
+                Stroke,
+                Fill,
+                Point,
+                JointPoint,
+                Debug,
+                PointFormat
+            );
+        buffer.Flush();
+        return Encoding.UTF8.GetString(mem.ToArray());
     }
 }

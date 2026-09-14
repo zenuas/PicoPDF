@@ -64,7 +64,18 @@ public class FontsAllHtml : SvgOutput
         <td>U+{(Char <= 0xFFFF ? Char.ToString("x4", CultureInfo.InvariantCulture) : Char.ToString("x6", CultureInfo.InvariantCulture))}</td>
         <td>
 """);
-            OutputSvg(font, [[(Char, font.CharToGID(Char))]], $"g{gid}");
+            OutputSvg(
+                    font,
+                    Output,
+                    [[(Char, font.CharToGID(Char))]],
+                    $"g{gid}",
+                    Stroke,
+                    Fill,
+                    Point,
+                    JointPoint,
+                    Debug,
+                    PointFormat
+                );
             Output.WriteLine("""
         </td>
     </tr>

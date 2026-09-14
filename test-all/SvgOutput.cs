@@ -44,29 +44,63 @@ public class SvgOutput : FontRegisterCommand
     {
         var fontreg = CreateFontRegister();
         var font = fontreg.LoadFont(Font);
-        OutputSvg(font, [.. args.Select(arg => arg.ToUtf32CharArray().Select(x => (x, font.CharToGID(x))).ToArray())], "c");
+        OutputSvg(
+                font,
+                Output,
+                [.. args.Select(arg => arg.ToUtf32CharArray().Select(x => (x, font.CharToGID(x))).ToArray())],
+                "c",
+                Stroke,
+                Fill,
+                Point,
+                JointPoint,
+                Debug,
+                PointFormat
+            );
         Output.Flush();
     }
 
-    public void OutputSvg(IOpenTypeFont font, (int Char, uint GID)[][] cidss, string unique_id)
+    public static void OutputSvg(
+            IOpenTypeFont font,
+            TextWriter writer,
+            (int Char, uint GID)[][] cidss,
+            string unique_id,
+            Color stroke,
+            Color fill,
+            float point,
+            float joint_point,
+            bool isdebug,
+            string point_format
+        )
     {
         var top = 0f;
         var max_width = 0f;
         using var mem = new MemoryStream();
-        using var writer = new StreamWriter(mem);
+        using var buffer = new StreamWriter(mem);
         foreach (var cids in cidss)
         {
-            var (width, height) = OutputChar(font, writer, top, cids, unique_id);
+            var (width, height) = OutputChar(font, buffer, top, cids, unique_id, stroke, fill, point, joint_point, isdebug, point_format);
             top += height;
             max_width = Math.Max(width, max_width);
         }
-        writer.Flush();
-        SvgExport.OutputBegin(Output, max_width, top, PointFormat);
-        Output.Write(Encoding.UTF8.GetString(mem.ToArray()));
-        SvgExport.OutputEnd(Output);
+        buffer.Flush();
+        SvgExport.OutputBegin(writer, max_width, top, point_format);
+        writer.Write(Encoding.UTF8.GetString(mem.ToArray()));
+        SvgExport.OutputEnd(writer);
     }
 
-    public (float Width, float Height) OutputChar(IOpenTypeFont font, TextWriter writer, float top, (int Char, uint GID)[] cids, string unique_id)
+    public static (float Width, float Height) OutputChar(
+            IOpenTypeFont font,
+            TextWriter writer,
+            float top,
+            (int Char, uint GID)[] cids,
+            string unique_id,
+            Color stroke,
+            Color fill,
+            float point,
+            float joint_point,
+            bool isdebug,
+            string point_format
+        )
     {
         var outliness = cids.Select(x => font.GIDToOutline(x.GID, true)).ToArray();
         var total_width = cids.Select(x => font.GetAdvanceWidth(x.GID)).Sum();
@@ -76,22 +110,22 @@ public class SvgOutput : FontRegisterCommand
         var surfaces = outliness.Flatten().GetSurfaces().ToArray();
         var gradient_layers = GetGradientLayers(surfaces);
         var (_, _, ymax, ymin) = surfaces.GetSurfaceSize();
-        var scale = 1f / font.FontHeader.UnitsPerEm * Point;
+        var scale = 1f / font.FontHeader.UnitsPerEm * point;
         var left = 0f;
         var baseline = top + (ymax * scale);
 
-        SvgExport.OutputDefs(writer, scale, left, baseline, gradient_layers, unique_id, Debug, PointFormat);
+        SvgExport.OutputDefs(writer, scale, left, baseline, gradient_layers, unique_id, isdebug, point_format);
         for (var i = 0; i < cids.Length; i++)
         {
             writer.WriteLine();
             writer.WriteLine($"    <!-- {char.ConvertFromUtf32(cids[i].Char)} -->");
-            SvgExport.OutputPath(writer, outliness[i], scale, left, baseline, gradient_layers, unique_id, Stroke, Fill, JointPoint, PointFormat);
+            SvgExport.OutputPath(writer, outliness[i], scale, left, baseline, gradient_layers, unique_id, stroke, fill, joint_point, point_format);
             left += font.GetAdvanceWidth(cids[i].GID) * scale;
         }
-        if (Debug)
+        if (isdebug)
         {
             writer.WriteLine($"    <!-- baseline -->");
-            writer.WriteLine($"""    <line x1="0" y1="{baseline.ToPointString(PointFormat)}" x2="{(total_width * scale).ToPointString(PointFormat)}" y2="{baseline.ToPointString(PointFormat)}" stroke="red" />""");
+            writer.WriteLine($"""    <line x1="0" y1="{baseline.ToPointString(point_format)}" x2="{(total_width * scale).ToPointString(point_format)}" y2="{baseline.ToPointString(point_format)}" stroke="red" />""");
         }
         return (total_width * scale, Math.Max(ascent.Value - descent.Value, ymax - ymin) * scale);
     }
