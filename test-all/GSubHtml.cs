@@ -120,6 +120,18 @@ public class GSubHtml : SvgOutput
                             }
 
                         case MultipleSubstFormat1 x:
+                            {
+                                var old_gid = CoverageToGID(x.Coverage);
+                                var new_gids = x.Sequences.Select(x => (uint)x.SubstituteGlyphIDs.First()).ToArray();
+
+                                before_gid = old_gid.ToString(CultureInfo.InvariantCulture);
+                                before_char = GIDToString(gid_to_char, [old_gid]);
+                                after_gid = new_gids.Select(x => x.ToString(CultureInfo.InvariantCulture)).Join(" ");
+                                after_char = GIDToString(gid_to_char, new_gids);
+
+                                before_outline = GIDToSvg(font, gid_to_char, [old_gid]);
+                                after_outline = GIDToSvg(font, gid_to_char, new_gids);
+                            }
                             break;
 
                         case AlternateSubstFormat1 x:
