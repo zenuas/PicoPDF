@@ -131,11 +131,23 @@ public class GSubHtml : SvgOutput
 
                                 before_outline = GIDToSvg(font, gid_to_char, [old_gid]);
                                 after_outline = GIDToSvg(font, gid_to_char, new_gids);
+                                break;
                             }
-                            break;
 
                         case AlternateSubstFormat1 x:
-                            break;
+                            {
+                                var old_gid = CoverageToGID(x.Coverage);
+                                var new_gid = x.AlternateSets[0].AlternateGlyphIDs[0];
+
+                                before_gid = old_gid.ToString(CultureInfo.InvariantCulture);
+                                before_char = GIDToString(gid_to_char, [old_gid]);
+                                after_gid = new_gid.ToString(CultureInfo.InvariantCulture);
+                                after_char = GIDToString(gid_to_char, [new_gid]);
+
+                                before_outline = GIDToSvg(font, gid_to_char, [old_gid]);
+                                after_outline = GIDToSvg(font, gid_to_char, [new_gid]);
+                                break;
+                            }
 
                         case LigatureSubstFormat1 x:
                             break;
