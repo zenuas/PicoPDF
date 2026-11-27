@@ -27,7 +27,7 @@ public class PngTest
     {
         return [.. colors.Select(color =>
         {
-            var c = color.AlphaBlend().ToColor();
+            var c = color.ToColor();
             return (c.R << 16) | (c.G << 8) | c.B;
         })];
     }

@@ -39,7 +39,7 @@ public class BmpImage : IImageCanvas, IImageWritable
         {
             for (var x = 0; x < Width; x++)
             {
-                var color = Canvas[y][x].AlphaBlend().ToColor();
+                var color = Canvas[y][x].ToColor();
 
                 stream.WriteByte(color.B);
                 stream.WriteByte(color.G);
@@ -126,7 +126,7 @@ public class BmpImage : IImageCanvas, IImageWritable
                             var r = (byte)((rgb & 0b01111100_00000000) >> 10);
                             var g = (byte)((rgb & 0b00000011_11100000) >> 5);
                             var b = (byte)(rgb & 0b00000000_00011111);
-                            row[x] = Color8.FromRgb(r, g, b);
+                            row[x] = RgbColor8.FromRgb(r, g, b);
                         }
                         break;
 
@@ -137,7 +137,7 @@ public class BmpImage : IImageCanvas, IImageWritable
                             var g = stream.ReadByte();
                             var r = stream.ReadByte();
                             if (bitcount == 32) _ = stream.ReadByte();
-                            row[x] = Color8.FromRgb(r, g, b);
+                            row[x] = RgbColor8.FromRgb(r, g, b);
                         }
                         break;
                 }
@@ -168,7 +168,7 @@ public class BmpImage : IImageCanvas, IImageWritable
             var g = stream.ReadByte();
             var r = stream.ReadByte();
             _ = stream.ReadByte();
-            palettes[i] = Color8.FromRgb(r, g, b);
+            palettes[i] = RgbColor8.FromRgb(r, g, b);
         }
         return palettes;
     }

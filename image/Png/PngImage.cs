@@ -64,7 +64,7 @@ public class PngImage : IImageCanvas
 
                 case ChunkTypes.PLTE:
                     Debug.Assert(length >= 3 && length % 3 == 0);
-                    palette = [.. Lists.RangeTo(0, (length / 3) - 1).Select(x => Color8.FromRgb(chunkdataraw[x * 3], chunkdataraw[(x * 3) + 1], chunkdataraw[(x * 3) + 2]))];
+                    palette = [.. Lists.RangeTo(0, (length / 3) - 1).Select(x => RgbColor8.FromRgb(chunkdataraw[x * 3], chunkdataraw[(x * 3) + 1], chunkdataraw[(x * 3) + 2]))];
                     break;
 
                 case ChunkTypes.IDAT:
@@ -300,17 +300,17 @@ public class PngImage : IImageCanvas
     }
 
     public static Func<byte[], IColor> MakeColor(ColorTypes color_type, int bit_deps, IColor[] palette) =>
-        color_type == ColorTypes.Grayscale && bit_deps == 1 ? xs => Color8.FromRgb(xs[0] * 255, xs[0] * 255, xs[0] * 255) :
-        color_type == ColorTypes.Grayscale && bit_deps == 2 ? xs => Color8.FromRgb(xs[0] * 85, xs[0] * 85, xs[0] * 85) :
-        color_type == ColorTypes.Grayscale && bit_deps == 4 ? xs => Color8.FromRgb(xs[0] * 17, xs[0] * 17, xs[0] * 17) :
-        color_type == ColorTypes.Grayscale && bit_deps == 8 ? xs => Color8.FromRgb(xs[0], xs[0], xs[0]) :
-        color_type == ColorTypes.Grayscale && bit_deps == 16 ? xs => Color16.FromRgb((xs[0] << 8) | xs[1], (xs[0] << 8) | xs[1], (xs[0] << 8) | xs[1]) :
-        color_type == ColorTypes.Rgb && bit_deps == 8 ? xs => Color8.FromRgb(xs[0], xs[1], xs[2]) :
-        color_type == ColorTypes.Rgb && bit_deps == 16 ? xs => Color16.FromRgb((xs[0] << 8) | xs[1], (xs[2] << 8) | xs[3], (xs[4] << 8) | xs[5]) :
+        color_type == ColorTypes.Grayscale && bit_deps == 1 ? xs => RgbColor8.FromRgb(xs[0] * 255, xs[0] * 255, xs[0] * 255) :
+        color_type == ColorTypes.Grayscale && bit_deps == 2 ? xs => RgbColor8.FromRgb(xs[0] * 85, xs[0] * 85, xs[0] * 85) :
+        color_type == ColorTypes.Grayscale && bit_deps == 4 ? xs => RgbColor8.FromRgb(xs[0] * 17, xs[0] * 17, xs[0] * 17) :
+        color_type == ColorTypes.Grayscale && bit_deps == 8 ? xs => RgbColor8.FromRgb(xs[0], xs[0], xs[0]) :
+        color_type == ColorTypes.Grayscale && bit_deps == 16 ? xs => RgbColor16.FromRgb((xs[0] << 8) | xs[1], (xs[0] << 8) | xs[1], (xs[0] << 8) | xs[1]) :
+        color_type == ColorTypes.Rgb && bit_deps == 8 ? xs => RgbColor8.FromRgb(xs[0], xs[1], xs[2]) :
+        color_type == ColorTypes.Rgb && bit_deps == 16 ? xs => RgbColor16.FromRgb((xs[0] << 8) | xs[1], (xs[2] << 8) | xs[3], (xs[4] << 8) | xs[5]) :
         color_type == ColorTypes.Palette ? xs => palette[xs[0]] : // bit_per_pixel is 1, 2, 4 to 1-bytes array.
-        color_type == ColorTypes.GrayscaleAlpha && bit_deps == 8 ? xs => Color8.FromArgb(xs[1], xs[0], xs[0], xs[0]) :
-        color_type == ColorTypes.GrayscaleAlpha && bit_deps == 16 ? xs => Color16.FromArgb((xs[2] << 8) | xs[3], (xs[0] << 8) | xs[1], (xs[0] << 8) | xs[1], (xs[0] << 8) | xs[1]) :
-        color_type == ColorTypes.Rgba && bit_deps == 8 ? xs => Color8.FromArgb(xs[3], xs[0], xs[1], xs[2]) :
-        color_type == ColorTypes.Rgba && bit_deps == 16 ? xs => Color16.FromArgb((xs[6] << 8) | xs[7], (xs[0] << 8) | xs[1], (xs[2] << 8) | xs[3], (xs[4] << 8) | xs[5]) :
+        color_type == ColorTypes.GrayscaleAlpha && bit_deps == 8 ? xs => RgbaColor8.FromArgb(xs[1], xs[0], xs[0], xs[0]) :
+        color_type == ColorTypes.GrayscaleAlpha && bit_deps == 16 ? xs => RgbaColor16.FromArgb((xs[2] << 8) | xs[3], (xs[0] << 8) | xs[1], (xs[0] << 8) | xs[1], (xs[0] << 8) | xs[1]) :
+        color_type == ColorTypes.Rgba && bit_deps == 8 ? xs => RgbaColor8.FromArgb(xs[3], xs[0], xs[1], xs[2]) :
+        color_type == ColorTypes.Rgba && bit_deps == 16 ? xs => RgbaColor16.FromArgb((xs[6] << 8) | xs[7], (xs[0] << 8) | xs[1], (xs[2] << 8) | xs[3], (xs[4] << 8) | xs[5]) :
         throw new InvalidOperationException($"Unsupported color-type: {color_type}, bit-depth: {bit_deps}.");
 }
