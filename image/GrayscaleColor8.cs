@@ -2,7 +2,7 @@
 
 namespace Image;
 
-public readonly struct GrayscaleColor8 : ISolidColor
+public readonly struct GrayscaleColor8 : IGrayscaleSolidColor
 {
     public byte Gray { get; init; }
 

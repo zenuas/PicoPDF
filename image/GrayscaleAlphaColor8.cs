@@ -2,7 +2,7 @@
 
 namespace Image;
 
-public readonly struct GrayscaleAlphaColor8 : IAlphaColor
+public readonly struct GrayscaleAlphaColor8 : IGrayscaleAlphaColor
 {
     public byte Gray { get; init; }
     public byte Alpha { get; init; }
@@ -28,9 +28,9 @@ public readonly struct GrayscaleAlphaColor8 : IAlphaColor
 
     public static readonly GrayscaleAlphaColor8 White = From(255, 255);
 
-    public ISolidColor AlphaBlend() => AlphaBlend(GrayscaleColor8.White);
+    public IGrayscaleSolidColor AlphaBlend() => AlphaBlend(GrayscaleColor8.White);
 
-    public ISolidColor AlphaBlend(ISolidColor background)
+    public IGrayscaleSolidColor AlphaBlend(IGrayscaleSolidColor background)
     {
         var a = Alpha;
         if (a == 255) return GrayscaleColor8.From(Gray);

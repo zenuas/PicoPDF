@@ -3,7 +3,7 @@ using System.Drawing;
 
 namespace Image;
 
-public readonly struct GrayscaleColor1 : ISolidColor
+public readonly struct GrayscaleColor1 : IGrayscaleSolidColor
 {
     public byte Gray { get; init; }
 
