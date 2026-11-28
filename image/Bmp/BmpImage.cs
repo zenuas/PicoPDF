@@ -39,7 +39,7 @@ public class BmpImage : IImageCanvas, IImageWritable
         {
             for (var x = 0; x < Width; x++)
             {
-                var color = Canvas[y][x].ToColor();
+                var color = Canvas[y][x].ToSolidColor().ToColor();
 
                 stream.WriteByte(color.B);
                 stream.WriteByte(color.G);

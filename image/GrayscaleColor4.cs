@@ -23,6 +23,7 @@ public readonly struct GrayscaleColor4 : ISolidColor
     public static readonly GrayscaleColor4 White = From(15);
 
     public Color ToColor() => Color.FromArgb(255, Gray * 17, Gray * 17, Gray * 17);
+    public ISolidColor ToSolidColor() => this;
 
     public override string ToString() => $"GrayscaleColor4 [Gray={Gray}]";
 }

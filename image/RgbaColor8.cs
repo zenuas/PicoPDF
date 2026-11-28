@@ -44,7 +44,8 @@ public readonly struct RgbaColor8 : IAlphaColor
         return RgbColor8.FromRgb(r, g, b);
     }
 
-    public Color ToColor() => AlphaBlend().ToColor();
+    public Color ToColor() => Color.FromArgb(A, R, G, B);
+    public ISolidColor ToSolidColor() => AlphaBlend();
 
     public override string ToString() => $"RgbaColor8 [A=0x{A:X2}, R=0x{R:X2}, G=0x{G:X2}, B=0x{B:X2}]";
 }

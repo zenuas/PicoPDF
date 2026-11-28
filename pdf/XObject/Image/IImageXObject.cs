@@ -25,7 +25,7 @@ public interface IImageXObject : IXObject
                 Canvas = [.. load
                     .Cast<IImageCanvas>()
                     .Canvas
-                    .Select(x => x.Select(color => color.ToColor()).ToArray())],
+                    .Select(x => x.Select(color => color.ToSolidColor().ToColor()).ToArray())],
             },
         };
     }

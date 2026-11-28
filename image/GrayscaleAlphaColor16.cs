@@ -40,12 +40,12 @@ public readonly struct GrayscaleAlphaColor16 : IAlphaColor
 
         var bg = FromColor(background);
         var inverse = 65535 - a;
-        var xxx = (Gray * a) + (long)(bg.Gray * inverse) + 32767L;
         var gray = ((Gray * a) + (long)(bg.Gray * inverse) + 32767) / 65535;
         return GrayscaleColor16.From((int)gray);
     }
 
-    public Color ToColor() => AlphaBlend().ToColor();
+    public Color ToColor() => Color.FromArgb(Alpha / 256, Gray / 256, Gray / 256, Gray / 256);
+    public ISolidColor ToSolidColor() => AlphaBlend();
 
     public override string ToString() => $"GrayscaleAlphaColor16 [Alpha=0x{Alpha:X4}, Gray=0x{Gray:X4}]";
 }

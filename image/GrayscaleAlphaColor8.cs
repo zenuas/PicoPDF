@@ -42,7 +42,8 @@ public readonly struct GrayscaleAlphaColor8 : IAlphaColor
         return GrayscaleColor8.From(gray);
     }
 
-    public Color ToColor() => AlphaBlend().ToColor();
+    public Color ToColor() => Color.FromArgb(Alpha, Gray, Gray, Gray);
+    public ISolidColor ToSolidColor() => AlphaBlend();
 
     public override string ToString() => $"GrayscaleAlphaColor8 [Alpha=0x{Alpha:X2}, Gray=0x{Gray:X2}]";
 }
