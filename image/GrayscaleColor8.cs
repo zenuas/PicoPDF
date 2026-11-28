@@ -1,5 +1,4 @@
-﻿using System;
-using System.Drawing;
+﻿using System.Drawing;
 
 namespace Image;
 
@@ -8,12 +7,7 @@ public readonly struct GrayscaleColor8 : ISolidColor
     public byte Gray { get; init; }
 
     public static GrayscaleColor8 From(byte gray) => new() { Gray = gray };
-    public static GrayscaleColor8 From(int gray)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(gray);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(gray, 255);
-        return new() { Gray = (byte)gray };
-    }
+    public static GrayscaleColor8 From(int gray) => new() { Gray = (byte)gray };
 
     public static readonly GrayscaleColor8 White = From(255);
 
