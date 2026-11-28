@@ -1,0 +1,48 @@
+﻿using System.Drawing;
+
+namespace Image;
+
+public readonly struct GrayscaleAlphaColor8 : IAlphaColor
+{
+    public byte Gray { get; init; }
+    public byte Alpha { get; init; }
+
+    public static GrayscaleAlphaColor8 From(byte alpha, byte gray) => new() { Alpha = alpha, Gray = gray };
+    public static GrayscaleAlphaColor8 From(int alpha, int gray) => new() { Alpha = (byte)alpha, Gray = (byte)gray };
+    public static GrayscaleAlphaColor8 FromColor(GrayscaleColor1 color) => From(255, color.Gray * 255);
+    public static GrayscaleAlphaColor8 FromColor(GrayscaleColor2 color) => From(255, color.Gray * 85);
+    public static GrayscaleAlphaColor8 FromColor(GrayscaleColor4 color) => From(255, color.Gray * 17);
+    public static GrayscaleAlphaColor8 FromColor(GrayscaleColor8 color) => From((byte)255, color.Gray);
+    public static GrayscaleAlphaColor8 FromColor(GrayscaleAlphaColor16 color) => From(color.Alpha / 256, color.Gray / 256);
+
+    public static GrayscaleAlphaColor8 FromColor(IColor color) => color switch
+    {
+        GrayscaleColor1 c => FromColor(c),
+        GrayscaleColor2 c => FromColor(c),
+        GrayscaleColor4 c => FromColor(c),
+        GrayscaleColor8 c => FromColor(c),
+        GrayscaleAlphaColor8 c => c,
+        GrayscaleAlphaColor16 c => FromColor(c),
+        _ => throw new(),
+    };
+
+    public static readonly GrayscaleAlphaColor8 White = From(255, 255);
+
+    public ISolidColor AlphaBlend() => AlphaBlend(GrayscaleColor8.White);
+
+    public ISolidColor AlphaBlend(ISolidColor background)
+    {
+        var a = Alpha;
+        if (a == 255) return GrayscaleColor8.From(Gray);
+        if (a == 0) return background;
+
+        var bg = FromColor(background);
+        var inverse = 255 - a;
+        var gray = ((Gray * a) + (bg.Gray * inverse) + 127) / 255;
+        return GrayscaleColor8.From(gray);
+    }
+
+    public Color ToColor() => AlphaBlend().ToColor();
+
+    public override string ToString() => $"GrayscaleAlphaColor8 [Alpha=0x{Alpha:X2}, Gray=0x{Gray:X2}]";
+}
