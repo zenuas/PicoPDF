@@ -2,7 +2,7 @@
 
 namespace Image;
 
-public readonly struct RgbaColor16 : IAlphaColor
+public readonly struct RgbaColor16 : IRgbAlphaColor
 {
     public ushort R { get; init; }
     public ushort G { get; init; }
@@ -42,9 +42,9 @@ public readonly struct RgbaColor16 : IAlphaColor
 
     public static readonly RgbaColor16 White = FromRgb(65535, 65535, 65535);
 
-    public ISolidColor AlphaBlend() => AlphaBlend(RgbColor16.White);
+    public IRgbSolidColor AlphaBlend() => AlphaBlend(RgbColor16.White);
 
-    public ISolidColor AlphaBlend(ISolidColor background)
+    public IRgbSolidColor AlphaBlend(IRgbSolidColor background)
     {
         var a = A;
         if (a == 65535) return RgbColor16.FromColor(this);
@@ -59,7 +59,7 @@ public readonly struct RgbaColor16 : IAlphaColor
     }
 
     public Color ToColor() => Color.FromArgb(A / 256, R / 256, G / 256, B / 256);
-    public ISolidColor ToSolidColor() => AlphaBlend();
+    public IRgbSolidColor ToSolidColor() => AlphaBlend();
 
     public override string ToString() => $"RgbaColor16 [A=0x{A:X4}, R=0x{R:X4}, G=0x{G:X4}, B=0x{B:X4}]";
 }

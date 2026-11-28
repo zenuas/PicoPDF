@@ -2,7 +2,7 @@
 
 namespace Image;
 
-public readonly struct RgbColor16 : ISolidColor
+public readonly struct RgbColor16 : IRgbSolidColor
 {
     public ushort R { get; init; }
     public ushort G { get; init; }
@@ -40,7 +40,7 @@ public readonly struct RgbColor16 : ISolidColor
     public static readonly RgbColor16 White = FromRgb(65535, 65535, 65535);
 
     public Color ToColor() => Color.FromArgb(255, R / 256, G / 256, B / 256);
-    public ISolidColor ToSolidColor() => this;
+    public IRgbSolidColor ToSolidColor() => this;
 
     public override string ToString() => $"RgbColor16 [R=0x{R:X4}, G=0x{G:X4}, B=0x{B:X4}]";
 }
