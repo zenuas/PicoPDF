@@ -21,9 +21,9 @@ public readonly struct RgbaColor16 : IRgbAlphaColor
     public static RgbaColor16 FromColor(GrayscaleAlphaColor8 color) => FromArgb(color.Alpha * 257, color.Gray * 257, color.Gray * 257, color.Gray * 257);
     public static RgbaColor16 FromColor(GrayscaleAlphaColor16 color) => FromArgb(color.Alpha, color.Gray, color.Gray, color.Gray);
     public static RgbaColor16 FromColor(RgbColor8 color) => FromRgb(color.R * 257, color.G * 257, color.B * 257);
-    public static RgbaColor16 FromColor(RgbaColor8 color) => FromArgb(color.R * 257, color.G * 257, color.B * 257, color.A * 257);
+    public static RgbaColor16 FromColor(RgbaColor8 color) => FromArgb(color.A * 257, color.R * 257, color.G * 257, color.B * 257);
     public static RgbaColor16 FromColor(RgbColor16 color) => FromRgb(color.R, color.G, color.B);
-    public static RgbaColor16 FromColor(Color color) => FromArgb(color.R * 257, color.G * 257, color.B * 257, color.A * 257);
+    public static RgbaColor16 FromColor(Color color) => FromArgb(color.A * 257, color.R * 257, color.G * 257, color.B * 257);
     public static RgbaColor16 FromColor(IColor color) => color switch
     {
         GrayscaleColor1 c => FromColor(c),
