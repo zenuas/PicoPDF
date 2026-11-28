@@ -16,7 +16,7 @@ public readonly struct GrayscaleAlphaColor16 : IGrayscaleAlphaColor
     public static GrayscaleAlphaColor16 FromColor(GrayscaleColor16 color) => From((ushort)65535, color.Gray);
     public static GrayscaleAlphaColor16 FromColor(GrayscaleAlphaColor8 color) => From(color.Alpha * 257, color.Gray * 257);
 
-    public static GrayscaleAlphaColor16 FromColor(IColor color) => color switch
+    public static GrayscaleAlphaColor16 FromColor(IGrayscale color) => color switch
     {
         GrayscaleColor1 c => FromColor(c),
         GrayscaleColor2 c => FromColor(c),
