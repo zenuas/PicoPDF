@@ -1,6 +1,6 @@
 ﻿
 namespace Image;
 
-public interface IRgbSolidColor : IColor
+public interface IRgbSolidColor : ISolidColor
 {
 }

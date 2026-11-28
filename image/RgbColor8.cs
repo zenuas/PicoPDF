@@ -40,7 +40,7 @@ public readonly struct RgbColor8 : IRgbSolidColor
     public static readonly RgbColor8 White = FromRgb(255, 255, 255);
 
     public Color ToColor() => Color.FromArgb(255, R, G, B);
-    public IRgbSolidColor ToSolidColor() => this;
+    public ISolidColor ToSolidColor() => this;
 
     public override string ToString() => $"RgbColor8 [R=0x{R:X2}, G=0x{G:X2}, B=0x{B:X2}]";
 }

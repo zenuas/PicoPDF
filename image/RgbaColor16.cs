@@ -59,7 +59,7 @@ public readonly struct RgbaColor16 : IRgbAlphaColor
     }
 
     public Color ToColor() => Color.FromArgb(A / 256, R / 256, G / 256, B / 256);
-    public IRgbSolidColor ToSolidColor() => AlphaBlend();
+    public ISolidColor ToSolidColor() => AlphaBlend();
 
     public override string ToString() => $"RgbaColor16 [A=0x{A:X4}, R=0x{R:X4}, G=0x{G:X4}, B=0x{B:X4}]";
 }
