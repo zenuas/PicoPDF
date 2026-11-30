@@ -1,5 +1,4 @@
-﻿using System;
-using System.Drawing;
+﻿using System.Drawing;
 
 namespace Image.ColorType;
 
@@ -7,19 +6,8 @@ public readonly struct GrayscaleColor4 : IGrayscaleSolidColor
 {
     public byte Gray { get; init; }
 
-    public static GrayscaleColor4 FromGray(byte gray)
-    {
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(gray, 15);
-        return new() { Gray = gray };
-    }
-
-    public static GrayscaleColor4 FromGray(int gray)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(gray);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(gray, 15);
-        return new() { Gray = (byte)gray };
-    }
-
+    public static GrayscaleColor4 FromGray(byte gray) => new() { Gray = (byte)(gray & 0b0000_1111) };
+    public static GrayscaleColor4 FromGray(int gray) => new() { Gray = (byte)(gray & 0b0000_1111) };
     public static GrayscaleColor4 FromColor(GrayscaleColor1 color) => FromGray(color.Gray * 15);
     public static GrayscaleColor4 FromColor(GrayscaleColor2 color) => FromGray(color.Gray * 5);
     public static GrayscaleColor4 FromColor(GrayscaleColor8 color) => FromGray((color.Gray + 8) / 17);

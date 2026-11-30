@@ -36,6 +36,11 @@ public class ColorTest
         Assert.Equal(RgbaColor16.FromColor(c).G, 65535);
         Assert.Equal(RgbaColor16.FromColor(c).B, 65535);
         Assert.Equal(RgbaColor16.FromColor(c).A, 65535);
+
+        Assert.Equal(GrayscaleColor1.FromGray(1).Gray, 1);
+        Assert.Equal(GrayscaleColor1.FromGray(2).Gray, 0);
+        Assert.Equal(GrayscaleColor1.FromGray(3).Gray, 1);
+        Assert.Equal(GrayscaleColor1.FromGray(4).Gray, 0);
     }
 
     [Fact]
@@ -69,6 +74,11 @@ public class ColorTest
         Assert.Equal(RgbaColor16.FromColor(c).G, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).B, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).A, 65535);
+
+        Assert.Equal(GrayscaleColor2.FromGray(2).Gray, 2);
+        Assert.Equal(GrayscaleColor2.FromGray(3).Gray, 3);
+        Assert.Equal(GrayscaleColor2.FromGray(4).Gray, 0);
+        Assert.Equal(GrayscaleColor2.FromGray(5).Gray, 1);
     }
 
     [Fact]
@@ -102,6 +112,11 @@ public class ColorTest
         Assert.Equal(RgbaColor16.FromColor(c).G, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).B, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).A, 65535);
+
+        Assert.Equal(GrayscaleColor4.FromGray(14).Gray, 14);
+        Assert.Equal(GrayscaleColor4.FromGray(15).Gray, 15);
+        Assert.Equal(GrayscaleColor4.FromGray(16).Gray, 0);
+        Assert.Equal(GrayscaleColor4.FromGray(17).Gray, 1);
     }
 
     [Fact]
@@ -135,6 +150,11 @@ public class ColorTest
         Assert.Equal(RgbaColor16.FromColor(c).G, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).B, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).A, 65535);
+
+        Assert.Equal(GrayscaleColor8.FromGray(254).Gray, 254);
+        Assert.Equal(GrayscaleColor8.FromGray(255).Gray, 255);
+        Assert.Equal(GrayscaleColor8.FromGray(256).Gray, 0);
+        Assert.Equal(GrayscaleColor8.FromGray(257).Gray, 1);
     }
 
     [Fact]
@@ -168,6 +188,11 @@ public class ColorTest
         Assert.Equal(RgbaColor16.FromColor(c).G, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).B, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).A, 65535);
+
+        Assert.Equal(GrayscaleColor16.FromGray(65534).Gray, 65534);
+        Assert.Equal(GrayscaleColor16.FromGray(65535).Gray, 65535);
+        Assert.Equal(GrayscaleColor16.FromGray(65536).Gray, 0);
+        Assert.Equal(GrayscaleColor16.FromGray(65537).Gray, 1);
     }
 
     [Fact]
@@ -201,6 +226,11 @@ public class ColorTest
         Assert.Equal(RgbaColor16.FromColor(c).G, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).B, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).A, 43690);
+
+        Assert.Equal(GrayscaleAlphaColor8.FromAGray(0, 254).Gray, 254);
+        Assert.Equal(GrayscaleAlphaColor8.FromAGray(0, 255).Gray, 255);
+        Assert.Equal(GrayscaleAlphaColor8.FromAGray(0, 256).Gray, 0);
+        Assert.Equal(GrayscaleAlphaColor8.FromAGray(0, 257).Gray, 1);
     }
 
     [Fact]
@@ -234,6 +264,11 @@ public class ColorTest
         Assert.Equal(RgbaColor16.FromColor(c).G, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).B, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).A, 43690);
+
+        Assert.Equal(GrayscaleAlphaColor16.FromAGray(0, 65534).Gray, 65534);
+        Assert.Equal(GrayscaleAlphaColor16.FromAGray(0, 65535).Gray, 65535);
+        Assert.Equal(GrayscaleAlphaColor16.FromAGray(0, 65536).Gray, 0);
+        Assert.Equal(GrayscaleAlphaColor16.FromAGray(0, 65537).Gray, 1);
     }
 
     [Fact]
@@ -267,6 +302,11 @@ public class ColorTest
         Assert.Equal(RgbaColor16.FromColor(c).G, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).B, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).A, 65535);
+
+        Assert.Equal(RgbColor8.FromRgb(0, 0, 254).B, 254);
+        Assert.Equal(RgbColor8.FromRgb(0, 0, 255).B, 255);
+        Assert.Equal(RgbColor8.FromRgb(0, 0, 256).B, 0);
+        Assert.Equal(RgbColor8.FromRgb(0, 0, 257).B, 1);
 
         var r = RgbColor8.FromRgb(128, 0, 0);
         Assert.Equal(GrayscaleColor8.FromColor(r).Gray, 27);
@@ -319,6 +359,11 @@ public class ColorTest
         Assert.Equal(RgbaColor16.FromColor(c).B, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).A, 43690);
 
+        Assert.Equal(RgbaColor8.FromArgb(254, 0, 0, 0).A, 254);
+        Assert.Equal(RgbaColor8.FromArgb(255, 0, 0, 0).A, 255);
+        Assert.Equal(RgbaColor8.FromArgb(256, 0, 0, 0).A, 0);
+        Assert.Equal(RgbaColor8.FromArgb(257, 0, 0, 0).A, 1);
+
         var r = RgbaColor8.FromRgb(128, 0, 0);
         Assert.Equal(GrayscaleColor8.FromColor(r).Gray, 27);
         Assert.Equal(GrayscaleAlphaColor8.FromColor(r).Gray, 27);
@@ -370,6 +415,11 @@ public class ColorTest
         Assert.Equal(RgbaColor16.FromColor(c).B, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).A, 65535);
 
+        Assert.Equal(RgbColor16.FromRgb(0, 0, 65534).B, 65534);
+        Assert.Equal(RgbColor16.FromRgb(0, 0, 65535).B, 65535);
+        Assert.Equal(RgbColor16.FromRgb(0, 0, 65536).B, 0);
+        Assert.Equal(RgbColor16.FromRgb(0, 0, 65537).B, 1);
+
         var r = RgbColor16.FromRgb(32768, 0, 0);
         Assert.Equal(GrayscaleColor8.FromColor(r).Gray, 27);
         Assert.Equal(GrayscaleAlphaColor8.FromColor(r).Gray, 27);
@@ -420,6 +470,11 @@ public class ColorTest
         Assert.Equal(RgbaColor16.FromColor(c).G, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).B, 43690);
         Assert.Equal(RgbaColor16.FromColor(c).A, 43690);
+
+        Assert.Equal(RgbaColor16.FromArgb(65534, 0, 0, 0).A, 65534);
+        Assert.Equal(RgbaColor16.FromArgb(65535, 0, 0, 0).A, 65535);
+        Assert.Equal(RgbaColor16.FromArgb(65536, 0, 0, 0).A, 0);
+        Assert.Equal(RgbaColor16.FromArgb(65537, 0, 0, 0).A, 1);
 
         var r = RgbaColor16.FromArgb(32768, 32768, 0, 0);
         Assert.Equal(GrayscaleColor8.FromColor(r).Gray, 27);
