@@ -300,16 +300,16 @@ public class PngImage : IImageCanvas
     }
 
     public static Func<byte[], IColor> MakeColor(ColorTypes color_type, int bit_deps, IColor[] palette) =>
-        color_type == ColorTypes.Grayscale && bit_deps == 1 ? xs => GrayscaleColor1.From(xs[0]) :
-        color_type == ColorTypes.Grayscale && bit_deps == 2 ? xs => GrayscaleColor2.From(xs[0]) :
-        color_type == ColorTypes.Grayscale && bit_deps == 4 ? xs => GrayscaleColor4.From(xs[0]) :
-        color_type == ColorTypes.Grayscale && bit_deps == 8 ? xs => GrayscaleColor8.From(xs[0]) :
-        color_type == ColorTypes.Grayscale && bit_deps == 16 ? xs => GrayscaleColor16.From((xs[0] << 8) | xs[1]) :
+        color_type == ColorTypes.Grayscale && bit_deps == 1 ? xs => GrayscaleColor1.FromGray(xs[0]) :
+        color_type == ColorTypes.Grayscale && bit_deps == 2 ? xs => GrayscaleColor2.FromGray(xs[0]) :
+        color_type == ColorTypes.Grayscale && bit_deps == 4 ? xs => GrayscaleColor4.FromGray(xs[0]) :
+        color_type == ColorTypes.Grayscale && bit_deps == 8 ? xs => GrayscaleColor8.FromGray(xs[0]) :
+        color_type == ColorTypes.Grayscale && bit_deps == 16 ? xs => GrayscaleColor16.FromGray((xs[0] << 8) | xs[1]) :
         color_type == ColorTypes.Rgb && bit_deps == 8 ? xs => RgbColor8.FromRgb(xs[0], xs[1], xs[2]) :
         color_type == ColorTypes.Rgb && bit_deps == 16 ? xs => RgbColor16.FromRgb((xs[0] << 8) | xs[1], (xs[2] << 8) | xs[3], (xs[4] << 8) | xs[5]) :
         color_type == ColorTypes.Palette ? xs => palette[xs[0]] : // bit_per_pixel is 1, 2, 4 to 1-bytes array.
-        color_type == ColorTypes.GrayscaleAlpha && bit_deps == 8 ? xs => GrayscaleAlphaColor8.From(xs[1], xs[0]) :
-        color_type == ColorTypes.GrayscaleAlpha && bit_deps == 16 ? xs => GrayscaleAlphaColor16.From((xs[2] << 8) | xs[3], (xs[0] << 8) | xs[1]) :
+        color_type == ColorTypes.GrayscaleAlpha && bit_deps == 8 ? xs => GrayscaleAlphaColor8.FromAGray(xs[1], xs[0]) :
+        color_type == ColorTypes.GrayscaleAlpha && bit_deps == 16 ? xs => GrayscaleAlphaColor16.FromAGray((xs[2] << 8) | xs[3], (xs[0] << 8) | xs[1]) :
         color_type == ColorTypes.Rgba && bit_deps == 8 ? xs => RgbaColor8.FromArgb(xs[3], xs[0], xs[1], xs[2]) :
         color_type == ColorTypes.Rgba && bit_deps == 16 ? xs => RgbaColor16.FromArgb((xs[6] << 8) | xs[7], (xs[0] << 8) | xs[1], (xs[2] << 8) | xs[3], (xs[4] << 8) | xs[5]) :
         throw new InvalidOperationException($"Unsupported color-type: {color_type}, bit-depth: {bit_deps}.");

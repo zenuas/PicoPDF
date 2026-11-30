@@ -7,26 +7,25 @@ public readonly struct GrayscaleColor4 : IGrayscaleSolidColor
 {
     public byte Gray { get; init; }
 
-    public static GrayscaleColor4 From(byte gray)
+    public static GrayscaleColor4 FromGray(byte gray)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThan(gray, 15);
         return new() { Gray = gray };
     }
 
-    public static GrayscaleColor4 From(int gray)
+    public static GrayscaleColor4 FromGray(int gray)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(gray);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(gray, 15);
         return new() { Gray = (byte)gray };
     }
 
-    public static GrayscaleColor4 FromColor(GrayscaleColor1 color) => From(color.Gray * 15);
-    public static GrayscaleColor4 FromColor(GrayscaleColor2 color) => From(color.Gray * 5);
-    public static GrayscaleColor4 FromColor(GrayscaleColor8 color) => From((color.Gray + 8) / 17);
-    public static GrayscaleColor4 FromColor(GrayscaleColor16 color) => From((color.Gray + 10922) / 4369);
-    public static GrayscaleColor4 FromColor(GrayscaleAlphaColor8 color) => From((color.Gray + 42) / 85);
-    public static GrayscaleColor4 FromColor(GrayscaleAlphaColor16 color) => From((color.Gray + 10922) / 21845);
-
+    public static GrayscaleColor4 FromColor(GrayscaleColor1 color) => FromGray(color.Gray * 15);
+    public static GrayscaleColor4 FromColor(GrayscaleColor2 color) => FromGray(color.Gray * 5);
+    public static GrayscaleColor4 FromColor(GrayscaleColor8 color) => FromGray((color.Gray + 8) / 17);
+    public static GrayscaleColor4 FromColor(GrayscaleColor16 color) => FromGray((color.Gray + 10922) / 4369);
+    public static GrayscaleColor4 FromColor(GrayscaleAlphaColor8 color) => FromGray((color.Gray + 42) / 85);
+    public static GrayscaleColor4 FromColor(GrayscaleAlphaColor16 color) => FromGray((color.Gray + 10922) / 21845);
     public static GrayscaleColor4 FromColor(IGrayscale color) => color switch
     {
         GrayscaleColor1 c => FromColor(c),
@@ -39,7 +38,7 @@ public readonly struct GrayscaleColor4 : IGrayscaleSolidColor
         _ => throw new(),
     };
 
-    public static readonly GrayscaleColor4 White = From(15);
+    public static readonly GrayscaleColor4 White = FromGray(15);
 
     public Color ToColor() => Color.FromArgb(255, Gray * 17, Gray * 17, Gray * 17);
     public ISolidColor ToSolidColor() => this;

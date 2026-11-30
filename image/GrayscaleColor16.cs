@@ -6,15 +6,14 @@ public readonly struct GrayscaleColor16 : IGrayscaleSolidColor
 {
     public ushort Gray { get; init; }
 
-    public static GrayscaleColor16 From(ushort gray) => new() { Gray = gray };
-    public static GrayscaleColor16 From(int gray) => new() { Gray = (ushort)gray };
-    public static GrayscaleColor16 FromColor(GrayscaleColor1 color) => From(color.Gray * 65535);
-    public static GrayscaleColor16 FromColor(GrayscaleColor2 color) => From(color.Gray * 21845);
-    public static GrayscaleColor16 FromColor(GrayscaleColor4 color) => From(color.Gray * 4369);
-    public static GrayscaleColor16 FromColor(GrayscaleColor8 color) => From(color.Gray * 257);
-    public static GrayscaleColor16 FromColor(GrayscaleAlphaColor8 color) => From(color.Gray * 257);
-    public static GrayscaleColor16 FromColor(GrayscaleAlphaColor16 color) => From(color.Gray);
-
+    public static GrayscaleColor16 FromGray(ushort gray) => new() { Gray = gray };
+    public static GrayscaleColor16 FromGray(int gray) => new() { Gray = (ushort)gray };
+    public static GrayscaleColor16 FromColor(GrayscaleColor1 color) => FromGray(color.Gray * 65535);
+    public static GrayscaleColor16 FromColor(GrayscaleColor2 color) => FromGray(color.Gray * 21845);
+    public static GrayscaleColor16 FromColor(GrayscaleColor4 color) => FromGray(color.Gray * 4369);
+    public static GrayscaleColor16 FromColor(GrayscaleColor8 color) => FromGray(color.Gray * 257);
+    public static GrayscaleColor16 FromColor(GrayscaleAlphaColor8 color) => FromGray(color.Gray * 257);
+    public static GrayscaleColor16 FromColor(GrayscaleAlphaColor16 color) => FromGray(color.Gray);
     public static GrayscaleColor16 FromColor(IGrayscale color) => color switch
     {
         GrayscaleColor1 c => FromColor(c),
@@ -27,7 +26,7 @@ public readonly struct GrayscaleColor16 : IGrayscaleSolidColor
         _ => throw new(),
     };
 
-    public static readonly GrayscaleColor16 White = From(65535);
+    public static readonly GrayscaleColor16 White = FromGray(65535);
 
     public Color ToColor() => Color.FromArgb(255, Gray / 256, Gray / 256, Gray / 256);
     public ISolidColor ToSolidColor() => this;
