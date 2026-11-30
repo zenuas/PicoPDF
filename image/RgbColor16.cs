@@ -41,6 +41,7 @@ public readonly struct RgbColor16 : IRgbSolidColor
 
     public Color ToColor() => Color.FromArgb(255, R / 256, G / 256, B / 256);
     public ISolidColor ToSolidColor() => this;
+    public IGrayscaleSolidColor ToGrayscaleColor() => GrayscaleColor16.FromGray((ushort)((R * 0.2126) + (G * 0.7152) + (B * 0.0722) + 0.5)); // Convert to grayscale using BT.709 coefficients, rounding to the nearest integer.
 
     public override string ToString() => $"RgbColor16 [R=0x{R:X4}, G=0x{G:X4}, B=0x{B:X4}]";
 }

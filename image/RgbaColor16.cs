@@ -60,6 +60,7 @@ public readonly struct RgbaColor16 : IRgbAlphaColor
 
     public Color ToColor() => Color.FromArgb(A / 256, R / 256, G / 256, B / 256);
     public ISolidColor ToSolidColor() => AlphaBlend();
+    public IGrayscaleAlphaColor ToGrayscaleColor() => GrayscaleAlphaColor16.FromAGray(A, (ushort)((R * 0.2126) + (G * 0.7152) + (B * 0.0722) + 0.5)); // Convert to grayscale using BT.709 coefficients, rounding to the nearest integer.
 
     public override string ToString() => $"RgbaColor16 [A=0x{A:X4}, R=0x{R:X4}, G=0x{G:X4}, B=0x{B:X4}]";
 }
