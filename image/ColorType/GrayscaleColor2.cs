@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Drawing;
 
-namespace Image;
+namespace Image.ColorType;
 
 public readonly struct GrayscaleColor2 : IGrayscaleSolidColor
 {

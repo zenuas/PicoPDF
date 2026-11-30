@@ -1,4 +1,5 @@
-﻿using Mina.Extension;
+﻿using Image.ColorType;
+using Mina.Extension;
 using System;
 using System.Diagnostics;
 using System.IO;

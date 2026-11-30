@@ -1,4 +1,4 @@
-﻿namespace Image;
+﻿namespace Image.ColorType;
 
 public interface IGrayscaleAlphaColor : IColor
 {

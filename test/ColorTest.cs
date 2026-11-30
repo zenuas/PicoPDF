@@ -1,4 +1,4 @@
-﻿using Image;
+﻿using Image.ColorType;
 using Xunit;
 
 namespace PicoPDF.Test;

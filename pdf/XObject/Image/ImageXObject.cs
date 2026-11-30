@@ -1,4 +1,4 @@
-﻿using Image;
+﻿using Image.ColorType;
 using System.Drawing;
 using System.Linq;
 

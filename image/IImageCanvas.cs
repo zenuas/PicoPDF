@@ -1,4 +1,6 @@
-﻿namespace Image;
+﻿using Image.ColorType;
+
+namespace Image;
 
 public interface IImageCanvas : IImage
 {

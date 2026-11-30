@@ -1,5 +1,4 @@
-﻿
-namespace Image;
+﻿namespace Image.ColorType;
 
 public interface IRgbSolidColor : ISolidColor
 {

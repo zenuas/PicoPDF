@@ -1,5 +1,6 @@
 ﻿using Image;
 using Image.Bmp;
+using Image.ColorType;
 using Image.Png;
 using System.IO;
 using System.Linq;

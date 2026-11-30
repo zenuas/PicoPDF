@@ -1,6 +1,6 @@
 ﻿using System.Drawing;
 
-namespace Image;
+namespace Image.ColorType;
 
 public readonly struct RgbColor16 : IRgbSolidColor
 {
