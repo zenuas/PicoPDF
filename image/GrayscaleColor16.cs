@@ -30,6 +30,7 @@ public readonly struct GrayscaleColor16 : IGrayscaleSolidColor
 
     public Color ToColor() => Color.FromArgb(255, Gray / 256, Gray / 256, Gray / 256);
     public ISolidColor ToSolidColor() => this;
+    public IRgbSolidColor ToRgbColor() => RgbColor16.FromRgb(Gray, Gray, Gray);
 
     public override string ToString() => $"GrayscaleColor16 [Gray=0x{Gray:X4}]";
 }

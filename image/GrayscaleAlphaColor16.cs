@@ -45,6 +45,7 @@ public readonly struct GrayscaleAlphaColor16 : IGrayscaleAlphaColor
 
     public Color ToColor() => Color.FromArgb(Alpha / 256, Gray / 256, Gray / 256, Gray / 256);
     public ISolidColor ToSolidColor() => AlphaBlend();
+    public IRgbAlphaColor ToRgbColor() => RgbaColor16.FromArgb(Alpha, Gray, Gray, Gray);
 
     public override string ToString() => $"GrayscaleAlphaColor16 [Alpha=0x{Alpha:X4}, Gray=0x{Gray:X4}]";
 }
