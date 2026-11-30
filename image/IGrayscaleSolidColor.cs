@@ -1,7 +1,7 @@
 ﻿
 namespace Image;
 
-public interface IGrayscaleSolidColor : ISolidColor, IGrayscale
+public interface IGrayscaleSolidColor : ISolidColor
 {
     public IRgbSolidColor ToRgbColor();
 }
