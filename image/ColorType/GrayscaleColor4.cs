@@ -16,6 +16,7 @@ public readonly struct GrayscaleColor4 : IGrayscaleSolidColor
     public static GrayscaleColor4 FromColor(GrayscaleAlphaColor16 color) => FromGray((color.Gray + 2184) / 4369);
     public static GrayscaleColor4 FromColor(IRgbSolidColor color) => FromColor(color.ToGrayscaleColor());
     public static GrayscaleColor4 FromColor(IRgbAlphaColor color) => FromColor(color.ToGrayscaleColor());
+    public static GrayscaleColor4 FromColor(Color color) => FromColor(color.ToGrayscaleColor());
     public static GrayscaleColor4 FromColor(IColor color) => color switch
     {
         GrayscaleColor1 c => FromColor(c),

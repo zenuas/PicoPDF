@@ -1,4 +1,5 @@
 ﻿using Image.ColorType;
+using System.Drawing;
 using Xunit;
 
 namespace PicoPDF.Test;
@@ -493,5 +494,61 @@ public class ColorTest
         Assert.Equal(GrayscaleAlphaColor8.FromColor(b).Gray, 9);
         Assert.Equal(GrayscaleColor16.FromColor(b).Gray, 2366);
         Assert.Equal(GrayscaleAlphaColor16.FromColor(b).Gray, 2366);
+    }
+
+    [Fact]
+    public void SystemDrawingColorTest()
+    {
+        var c = Color.FromArgb(170, 170, 170, 170);
+
+        Assert.Equal(GrayscaleColor1.FromColor(c).Gray, 1);
+        Assert.Equal(GrayscaleColor2.FromColor(c).Gray, 2);
+        Assert.Equal(GrayscaleColor4.FromColor(c).Gray, 10);
+        Assert.Equal(GrayscaleColor8.FromColor(c).Gray, 170);
+        Assert.Equal(GrayscaleColor16.FromColor(c).Gray, 43690);
+
+        Assert.Equal(GrayscaleAlphaColor8.FromColor(c).Gray, 170);
+        Assert.Equal(GrayscaleAlphaColor8.FromColor(c).Alpha, 170);
+        Assert.Equal(GrayscaleAlphaColor16.FromColor(c).Gray, 43690);
+        Assert.Equal(GrayscaleAlphaColor16.FromColor(c).Alpha, 43690);
+
+        Assert.Equal(RgbColor8.FromColor(c).R, 170);
+        Assert.Equal(RgbColor8.FromColor(c).G, 170);
+        Assert.Equal(RgbColor8.FromColor(c).B, 170);
+        Assert.Equal(RgbaColor8.FromColor(c).R, 170);
+        Assert.Equal(RgbaColor8.FromColor(c).G, 170);
+        Assert.Equal(RgbaColor8.FromColor(c).B, 170);
+        Assert.Equal(RgbaColor8.FromColor(c).A, 170);
+
+        Assert.Equal(RgbColor16.FromColor(c).R, 43690);
+        Assert.Equal(RgbColor16.FromColor(c).G, 43690);
+        Assert.Equal(RgbColor16.FromColor(c).B, 43690);
+        Assert.Equal(RgbaColor16.FromColor(c).R, 43690);
+        Assert.Equal(RgbaColor16.FromColor(c).G, 43690);
+        Assert.Equal(RgbaColor16.FromColor(c).B, 43690);
+        Assert.Equal(RgbaColor16.FromColor(c).A, 43690);
+
+        Assert.Equal(RgbaColor8.FromArgb(254, 0, 0, 0).A, 254);
+        Assert.Equal(RgbaColor8.FromArgb(255, 0, 0, 0).A, 255);
+        Assert.Equal(RgbaColor8.FromArgb(256, 0, 0, 0).A, 0);
+        Assert.Equal(RgbaColor8.FromArgb(257, 0, 0, 0).A, 1);
+
+        var r = Color.FromArgb(128, 128, 0, 0);
+        Assert.Equal(GrayscaleColor8.FromColor(r).Gray, 27);
+        Assert.Equal(GrayscaleAlphaColor8.FromColor(r).Gray, 27);
+        Assert.Equal(GrayscaleColor16.FromColor(r).Gray, 6939);
+        Assert.Equal(GrayscaleAlphaColor16.FromColor(r).Gray, 6939);
+
+        var g = Color.FromArgb(128, 0, 128, 0);
+        Assert.Equal(GrayscaleColor8.FromColor(g).Gray, 92);
+        Assert.Equal(GrayscaleAlphaColor8.FromColor(g).Gray, 92);
+        Assert.Equal(GrayscaleColor16.FromColor(g).Gray, 23644);
+        Assert.Equal(GrayscaleAlphaColor16.FromColor(g).Gray, 23644);
+
+        var b = Color.FromArgb(128, 0, 0, 128);
+        Assert.Equal(GrayscaleColor8.FromColor(b).Gray, 9);
+        Assert.Equal(GrayscaleAlphaColor8.FromColor(b).Gray, 9);
+        Assert.Equal(GrayscaleColor16.FromColor(b).Gray, 2313);
+        Assert.Equal(GrayscaleAlphaColor16.FromColor(b).Gray, 2313);
     }
 }
