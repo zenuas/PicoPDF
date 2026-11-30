@@ -36,23 +36,20 @@ public static class PdfExport
         });
 
         var startxref = stream.Position;
-        if (option.OutputCrossReferenceTable)
-        {
-            stream.Write("xref\n");
-            stream.Write($"0 {xref.Count + 1}\n");
-            // Each entry is exactly 20 bytes long, including the end-of-line marker.
-            //   nnnnnnnnnn ggggg n eol
-            //   nnnnnnnnnn ggggg f eol
-            // where
-            //   nnnnnnnnnn is a 10-digit byte offset
-            //   ggggg is a 5-digit generation number
-            //   n is a literal keyword identifying this as an in-use entry
-            //   f is a literal keyword identifying this as a free entry
-            //   eol is a 2-character end-of-line sequence
-            stream.Write("0000000000 65535 f\r\n");
-            xref.Each(x => stream.Write($"{x:0000000000} 00000 n\r\n"));
-            stream.Write("\n");
-        }
+        stream.Write("xref\n");
+        stream.Write($"0 {xref.Count + 1}\n");
+        // Each entry is exactly 20 bytes long, including the end-of-line marker.
+        //   nnnnnnnnnn ggggg n eol
+        //   nnnnnnnnnn ggggg f eol
+        // where
+        //   nnnnnnnnnn is a 10-digit byte offset
+        //   ggggg is a 5-digit generation number
+        //   n is a literal keyword identifying this as an in-use entry
+        //   f is a literal keyword identifying this as a free entry
+        //   eol is a 2-character end-of-line sequence
+        stream.Write("0000000000 65535 f\r\n");
+        xref.Each(x => stream.Write($"{x:0000000000} 00000 n\r\n"));
+        stream.Write("\n");
 
         stream.Write("trailer\n");
         stream.Write("<<\n");
@@ -62,11 +59,8 @@ public static class PdfExport
         if (document.Encrypt is { }) stream.Write($"  /Encrypt {document.Encrypt.Cast<IPdfObject>().IndirectIndex} 0 R\n");
         if (document.DocumentID is { } id) stream.Write($"  /ID [{id.CreateID.ToHexString()} {id.UpdateID.ToHexString()}]\n");
         stream.Write(">>\n");
-        if (option.OutputCrossReferenceTable)
-        {
-            stream.Write("startxref\n");
-            stream.Write($"{startxref}\n");
-        }
+        stream.Write("startxref\n");
+        stream.Write($"{startxref}\n");
         stream.Write("%%EOF\n");
     }
 

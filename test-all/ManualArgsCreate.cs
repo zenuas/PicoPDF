@@ -40,6 +40,6 @@ public class ManualArgsCreate : FontRegisterCommand
             page.Contents.Operations.Add(DrawString.Create(arg, Left, Top, Point, [font], document, width - Left, style: TextStyles.MultiLine));
         }
 
-        document.Save(Output, new() { ContentsStreamDeflate = false, Debug = true, OutputCrossReferenceTable = false });
+        document.Save(Output, new() { ContentsStreamDeflate = false, Debug = true });
     }
 }

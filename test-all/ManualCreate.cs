@@ -37,6 +37,6 @@ public class ManualCreate : FontRegisterCommand
         document.Resources.Fonts.Add(ttf);
         page.Contents.Operations.Add(DrawString.Create("TrueType Font! あア亜 𠮷野家", 100, 180, 12, [ttf], document));
 
-        document.Save("test-case/manual-create.pdf", new() { ContentsStreamDeflate = false, Debug = true, OutputCrossReferenceTable = false });
+        document.Save("test-case/manual-create.pdf", new() { ContentsStreamDeflate = false, Debug = true });
     }
 }
