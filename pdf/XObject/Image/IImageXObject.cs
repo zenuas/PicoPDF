@@ -1,8 +1,5 @@
 ﻿using Image;
 using Image.Jpeg;
-using Mina.Extension;
-using System;
-using System.Linq;
 
 namespace Pdf.XObject.Image;
 
@@ -11,22 +8,16 @@ public interface IImageXObject : IXObject
     public int Width { get; init; }
     public int Height { get; init; }
 
-    public static IImageXObject Load(string name, string path)
+    public static IImageXObject Load(string name, string path) => ImageLoader.FromFile(path) switch
     {
-        var load = ImageLoader.FromFile(path).Try();
-        return load.GetType() switch
+        JpegImage x => new JpegXObject() { Name = name, Width = x.Width, Height = x.Height, Path = path },
+        IImageCanvas x => new ImageXObject()
         {
-            Type a when a == typeof(JpegImage) => new JpegXObject() { Name = name, Width = load.Width, Height = load.Height, Path = path },
-            _ => new ImageXObject()
-            {
-                Name = name,
-                Width = load.Width,
-                Height = load.Height,
-                Canvas = [.. load
-                    .Cast<IImageCanvas>()
-                    .Canvas
-                    .Select(x => x.Select(color => color.ToSolidColor().ToColor()).ToArray())],
-            },
-        };
-    }
+            Name = name,
+            Width = x.Width,
+            Height = x.Height,
+            Canvas = x.Canvas,
+        },
+        _ => throw new(),
+    };
 }
