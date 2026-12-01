@@ -22,23 +22,23 @@ public class JpegImage : IImage
         while (true)
         {
             var header = stream.ReadExactly(4).AsSpan();
-            var marker = BinaryPrimitives.ReadUInt16BigEndian(header[0..2]);
+            var marker = (SegmentTypes)BinaryPrimitives.ReadUInt16BigEndian(header[0..2]);
             var length = BinaryPrimitives.ReadUInt16BigEndian(header[2..4]) - 2;
             if (marker is
-                    (ushort)SegmentTypes.SOF0 or
-                    (ushort)SegmentTypes.SOF1 or
-                    (ushort)SegmentTypes.SOF2 or
-                    (ushort)SegmentTypes.SOF3 or
-                    (ushort)SegmentTypes.SOF5 or
-                    (ushort)SegmentTypes.SOF6 or
-                    (ushort)SegmentTypes.SOF7 or
-                    (ushort)SegmentTypes.SOF8 or
-                    (ushort)SegmentTypes.SOF9 or
-                    (ushort)SegmentTypes.SOF10 or
-                    (ushort)SegmentTypes.SOF11 or
-                    (ushort)SegmentTypes.SOF13 or
-                    (ushort)SegmentTypes.SOF14 or
-                    (ushort)SegmentTypes.SOF15
+                    SegmentTypes.SOF0 or
+                    SegmentTypes.SOF1 or
+                    SegmentTypes.SOF2 or
+                    SegmentTypes.SOF3 or
+                    SegmentTypes.SOF5 or
+                    SegmentTypes.SOF6 or
+                    SegmentTypes.SOF7 or
+                    SegmentTypes.SOF8 or
+                    SegmentTypes.SOF9 or
+                    SegmentTypes.SOF10 or
+                    SegmentTypes.SOF11 or
+                    SegmentTypes.SOF13 or
+                    SegmentTypes.SOF14 or
+                    SegmentTypes.SOF15
                 )
             {
                 var sof = stream.ReadExactly(5).AsSpan();
