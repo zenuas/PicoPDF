@@ -28,6 +28,29 @@ public class JpegImage : IImageCanvas
             var length = BinaryPrimitives.ReadUInt16BigEndian(header[2..4]) - 2;
             switch (marker)
             {
+                case SegmentTypes.DQT:
+                    {
+                        for (var i = 0; i < length;)
+                        {
+                            var p_t = stream.ReadUByte();
+                            var table_precision = p_t >> 4;
+                            var table_identifier = p_t & 0x0F;
+                            if (table_precision == 0)
+                            {
+                                i += (64 * 1) + 1;
+                                if (length < i) throw new InvalidDataException($"Invalid Quantization table element precision({table_precision})");
+                                var q = Lists.Repeat(stream.ReadUByte).Take(64).ToArray();
+                            }
+                            else
+                            {
+                                i += (64 * 2) + 1;
+                                if (length < i) throw new InvalidDataException($"Invalid Quantization table element precision({table_precision})");
+                                var q = Lists.Repeat(stream.ReadUShortByBigEndian).Take(64).ToArray();
+                            }
+                        }
+                        break;
+                    }
+
                 case SegmentTypes.SOF0:
                     {
                         var sof = stream.ReadExactly(6).AsSpan();
@@ -35,13 +58,17 @@ public class JpegImage : IImageCanvas
                         var height = BinaryPrimitives.ReadUInt16BigEndian(sof[1..3]);
                         var width = BinaryPrimitives.ReadUInt16BigEndian(sof[3..5]);
                         var number_of_components = sof[5];
+                        if (length != 6 + (number_of_components * 3)) throw new InvalidDataException($"Invalid Number of image components in frame({number_of_components})");
                         var comps = Lists.Repeat(() => (Id: stream.ReadByte(), HorizontalVertical: stream.ReadByte(), DestinationSelector: stream.ReadByte()))
                             .Take(number_of_components)
                             .ToArray();
                         return new() { Width = width, Height = height, Precision = precision, Canvas = [] };
                     }
+
+                default:
+                    stream.Position += length;
+                    break;
             }
-            stream.Position += length;
         }
         throw new();
     }
