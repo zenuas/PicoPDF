@@ -23,10 +23,9 @@ public class JpegImage : IImageCanvas
 
         while (true)
         {
-            var header = stream.ReadExactly(4).AsSpan();
-            var marker = (MarkerCodes)BinaryPrimitives.ReadUInt16BigEndian(header[0..2]);
+            var marker = FindNextMarker(stream);
             if (marker == MarkerCodes.EOI) break;
-            var length = BinaryPrimitives.ReadUInt16BigEndian(header[2..4]) - 2;
+            var length = BinaryPrimitives.ReadUInt16BigEndian(stream.ReadExactly(2).AsSpan()) - 2;
             switch (marker)
             {
                 case MarkerCodes.DQT:
@@ -72,5 +71,24 @@ public class JpegImage : IImageCanvas
             }
         }
         throw new();
+    }
+
+    public static MarkerCodes FindNextMarker(Stream stream)
+    {
+        // All markers are assigned two-byte codes: an X’FF’ byte followed by a byte which is not equal to 0 or X’FF’.
+        // Any marker may optionally be preceded by any number of fill bytes, which are bytes assigned code X’FF’.
+        while (true)
+        {
+            var b1 = stream.ReadUByte();
+            if (b1 != 0xFF) continue;
+
+            var b2 = stream.ReadUByte();
+            while (b2 == 0xFF)
+            {
+                b2 = stream.ReadUByte();
+            }
+
+            return (MarkerCodes)BinaryPrimitives.ReadUInt16BigEndian([b1, b2]);
+        }
     }
 }
