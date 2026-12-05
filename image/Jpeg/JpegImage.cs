@@ -59,7 +59,7 @@ public class JpegImage : IImageCanvas
                         var width = BinaryPrimitives.ReadUInt16BigEndian(sof[3..5]);
                         var number_of_components = sof[5];
                         if (length != 6 + (number_of_components * 3)) throw new InvalidDataException($"Invalid Number of image components in frame({number_of_components})");
-                        var comps = Lists.Repeat(() => (Id: stream.ReadByte(), HorizontalVertical: stream.ReadByte(), DestinationSelector: stream.ReadByte()))
+                        var comps = Lists.Repeat(() => (Id: stream.ReadUByte(), HorizontalVertical: stream.ReadUByte(), DestinationSelector: stream.ReadUByte()))
                             .Take(number_of_components)
                             .ToArray();
                         return new() { Width = width, Height = height, Precision = precision, Canvas = [] };
