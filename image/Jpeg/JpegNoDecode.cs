@@ -3,7 +3,6 @@ using System;
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 
 namespace Image.Jpeg;
 
@@ -15,8 +14,8 @@ public class JpegNoDecode : IImage
 
     public static JpegNoDecode FromStream(Stream stream)
     {
-        var signature = stream.ReadExactly(2);
-        Debug.Assert(JpegImage.MagicNumber.SequenceEqual(signature));
+        var soi = JpegImage.FindNextMarker(stream);
+        Debug.Assert(soi == MarkerCodes.SOI);
 
         while (true)
         {

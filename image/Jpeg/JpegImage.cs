@@ -18,8 +18,8 @@ public class JpegImage : IImageCanvas
 
     public static JpegImage FromStream(Stream stream)
     {
-        var signature = stream.ReadExactly(2);
-        Debug.Assert(MagicNumber.SequenceEqual(signature));
+        var soi = FindNextMarker(stream);
+        Debug.Assert(soi == MarkerCodes.SOI);
 
         while (true)
         {
