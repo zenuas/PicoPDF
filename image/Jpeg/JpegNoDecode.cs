@@ -22,6 +22,7 @@ public class JpegNoDecode : IImage
         {
             var header = stream.ReadExactly(4).AsSpan();
             var marker = (MarkerCodes)BinaryPrimitives.ReadUInt16BigEndian(header[0..2]);
+            if (marker == MarkerCodes.EOI) break;
             var length = BinaryPrimitives.ReadUInt16BigEndian(header[2..4]) - 2;
             if (marker is
                     MarkerCodes.SOF0 or
