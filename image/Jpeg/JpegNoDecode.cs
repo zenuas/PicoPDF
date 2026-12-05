@@ -31,7 +31,6 @@ public class JpegNoDecode : IImage
                     SegmentTypes.SOF5 or
                     SegmentTypes.SOF6 or
                     SegmentTypes.SOF7 or
-                    SegmentTypes.SOF8 or
                     SegmentTypes.SOF9 or
                     SegmentTypes.SOF10 or
                     SegmentTypes.SOF11 or
