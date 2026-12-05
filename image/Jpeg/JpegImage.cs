@@ -24,11 +24,11 @@ public class JpegImage : IImageCanvas
         while (true)
         {
             var header = stream.ReadExactly(4).AsSpan();
-            var marker = (SegmentTypes)BinaryPrimitives.ReadUInt16BigEndian(header[0..2]);
+            var marker = (MarkerCodes)BinaryPrimitives.ReadUInt16BigEndian(header[0..2]);
             var length = BinaryPrimitives.ReadUInt16BigEndian(header[2..4]) - 2;
             switch (marker)
             {
-                case SegmentTypes.DQT:
+                case MarkerCodes.DQT:
                     {
                         for (var i = 0; i < length;)
                         {
@@ -51,7 +51,7 @@ public class JpegImage : IImageCanvas
                         break;
                     }
 
-                case SegmentTypes.SOF0:
+                case MarkerCodes.SOF0:
                     {
                         var sof = stream.ReadExactly(6).AsSpan();
                         var precision = sof[0];

@@ -1,6 +1,6 @@
 ﻿namespace Image.Jpeg;
 
-public enum SegmentTypes : ushort
+public enum MarkerCodes : ushort
 {
     // Start Of Frame markers, non-differential, Huffman coding
     SOF0 = 0xFFC0, // Baseline DCT

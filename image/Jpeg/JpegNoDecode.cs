@@ -21,22 +21,22 @@ public class JpegNoDecode : IImage
         while (true)
         {
             var header = stream.ReadExactly(4).AsSpan();
-            var marker = (SegmentTypes)BinaryPrimitives.ReadUInt16BigEndian(header[0..2]);
+            var marker = (MarkerCodes)BinaryPrimitives.ReadUInt16BigEndian(header[0..2]);
             var length = BinaryPrimitives.ReadUInt16BigEndian(header[2..4]) - 2;
             if (marker is
-                    SegmentTypes.SOF0 or
-                    SegmentTypes.SOF1 or
-                    SegmentTypes.SOF2 or
-                    SegmentTypes.SOF3 or
-                    SegmentTypes.SOF5 or
-                    SegmentTypes.SOF6 or
-                    SegmentTypes.SOF7 or
-                    SegmentTypes.SOF9 or
-                    SegmentTypes.SOF10 or
-                    SegmentTypes.SOF11 or
-                    SegmentTypes.SOF13 or
-                    SegmentTypes.SOF14 or
-                    SegmentTypes.SOF15
+                    MarkerCodes.SOF0 or
+                    MarkerCodes.SOF1 or
+                    MarkerCodes.SOF2 or
+                    MarkerCodes.SOF3 or
+                    MarkerCodes.SOF5 or
+                    MarkerCodes.SOF6 or
+                    MarkerCodes.SOF7 or
+                    MarkerCodes.SOF9 or
+                    MarkerCodes.SOF10 or
+                    MarkerCodes.SOF11 or
+                    MarkerCodes.SOF13 or
+                    MarkerCodes.SOF14 or
+                    MarkerCodes.SOF15
                 )
             {
                 var sof = stream.ReadExactly(5).AsSpan();
