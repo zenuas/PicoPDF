@@ -55,14 +55,17 @@ public class JpegImage : IImageCanvas
                     {
                         for (var i = 0; i < length;)
                         {
-                            i += 1 + (1 * 16) + (1 * 16 * 16);
-                            if (length < i) throw new InvalidDataException($"Invalid Huffman table length");
+                            i += 1 + (1 * 16);
+                            if (length < i) throw new InvalidDataException("Invalid Huffman table length");
 
                             var tc_th = stream.ReadUByte();
                             var table_class = tc_th >> 4;
                             var table_identifier = tc_th & 0x0F;
                             var huffman_codes_of_length = stream.ReadExactly(16);
-                            var Huffman_code = stream.ReadExactly(16 * 16);
+                            var huffman_size = huffman_codes_of_length.Sum(x => x);
+                            i += huffman_size;
+                            if (huffman_size > 256 || length < i) throw new InvalidDataException($"Invalid Huffman table size({huffman_size})");
+                            var Huffman_code = stream.ReadExactly(huffman_size);
                         }
                         break;
                     }
