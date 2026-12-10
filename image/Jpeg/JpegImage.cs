@@ -110,4 +110,23 @@ public class JpegImage : IImageCanvas
             return (MarkerCodes)BinaryPrimitives.ReadUInt16BigEndian([b1, b2]);
         }
     }
+
+    public static MarkerCodes? FindJustNextMarker(Stream stream)
+    {
+        // All markers are assigned two-byte codes: an X’FF’ byte followed by a byte which is not equal to 0 or X’FF’.
+        // Any marker may optionally be preceded by any number of fill bytes, which are bytes assigned code X’FF’.
+        while (true)
+        {
+            var b1 = stream.ReadUByte();
+            if (b1 != 0xFF) return null;
+
+            var b2 = stream.ReadUByte();
+            while (b2 == 0xFF)
+            {
+                b2 = stream.ReadUByte();
+            }
+
+            return (MarkerCodes)BinaryPrimitives.ReadUInt16BigEndian([b1, b2]);
+        }
+    }
 }

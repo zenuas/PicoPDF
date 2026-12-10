@@ -41,11 +41,22 @@ public static class ImageLoader
 
     public static ImageTypes TypeCheck(Stream stream)
     {
+        var position = stream.Position;
         var header = stream.ReadExactly(9);
 
-        return header.Length >= JpegImage.MagicNumber.Length && header.Take(JpegImage.MagicNumber.Length).SequenceEqual(JpegImage.MagicNumber) ? ImageTypes.Jpeg
-            : header.Length >= PngImage.MagicNumber.Length && header.Take(PngImage.MagicNumber.Length).SequenceEqual(PngImage.MagicNumber) ? ImageTypes.Png
-            : header.Length >= BmpImage.MagicNumber.Length && header.Take(BmpImage.MagicNumber.Length).SequenceEqual(BmpImage.MagicNumber) ? ImageTypes.Bmp
-            : ImageTypes.Unknown;
+        if (header.Length >= JpegImage.MagicNumber.Length && header.Take(JpegImage.MagicNumber.Length).SequenceEqual(JpegImage.MagicNumber)) return ImageTypes.Jpeg;
+        if (header.Length >= PngImage.MagicNumber.Length && header.Take(PngImage.MagicNumber.Length).SequenceEqual(PngImage.MagicNumber)) return ImageTypes.Png;
+        if (header.Length >= BmpImage.MagicNumber.Length && header.Take(BmpImage.MagicNumber.Length).SequenceEqual(BmpImage.MagicNumber)) return ImageTypes.Bmp;
+
+        stream.Position = position;
+        try
+        {
+            if (JpegImage.FindJustNextMarker(stream) is { } marker && marker == MarkerCodes.SOI) return ImageTypes.Jpeg;
+        }
+        catch
+        {
+            // Ignore
+        }
+        return ImageTypes.Unknown;
     }
 }

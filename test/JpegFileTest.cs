@@ -1,7 +1,6 @@
 ﻿using Image;
 using Image.Jpeg;
 using Pdf.XObject.Image;
-using System.IO;
 using Xunit;
 
 namespace PicoPDF.Test;
@@ -31,8 +30,7 @@ public class JpegFileTest
     [Fact]
     public void Mono8x8_SOIbeforeFF()
     {
-        using var stream = new FileStream("../../../../test-case/jpeg-test/mono8x8_SOIbeforeFillByte.jpg", FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        var image = JpegImage.FromStream(stream);
+        var image = ImageLoader.FromFile("../../../../test-case/jpeg-test/mono8x8_SOIbeforeFillByte.jpg");
         var jpeg = Assert.IsType<JpegImage>(image);
         Assert.Equal(jpeg.Width, 8);
         Assert.Equal(jpeg.Height, 8);
