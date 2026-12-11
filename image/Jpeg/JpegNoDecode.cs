@@ -21,7 +21,7 @@ public class JpegNoDecode : IImage
         {
             var marker = JpegImage.FindNextMarker(stream);
             if (marker == MarkerCodes.EOI) break;
-            var length = BinaryPrimitives.ReadUInt16BigEndian(stream.ReadExactly(2).AsSpan()) - 2;
+            var length = BinaryPrimitives.ReadUInt16BigEndian(stream.ReadExactly(2).AsSpan());
             if (marker is
                     MarkerCodes.SOF0 or
                     MarkerCodes.SOF1 or
@@ -44,7 +44,7 @@ public class JpegNoDecode : IImage
                 var width = BinaryPrimitives.ReadUInt16BigEndian(sof[3..5]);
                 return new() { Width = width, Height = height, Precision = precision };
             }
-            stream.Position += length;
+            stream.Position += length - 2;
         }
         throw new();
     }

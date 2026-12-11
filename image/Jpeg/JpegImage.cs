@@ -28,12 +28,12 @@ public class JpegImage : IImageCanvas
         {
             var marker = FindNextMarker(stream);
             if (marker == MarkerCodes.EOI) break;
-            var length = BinaryPrimitives.ReadUInt16BigEndian(stream.ReadExactly(2).AsSpan()) - 2;
+            var length = BinaryPrimitives.ReadUInt16BigEndian(stream.ReadExactly(2).AsSpan());
             switch (marker)
             {
                 case MarkerCodes.DQT:
                     {
-                        for (var i = 0; i < length;)
+                        for (var i = 2; i < length;)
                         {
                             var p_t = stream.ReadUByte();
                             var table_precision = p_t >> 4;
@@ -56,7 +56,7 @@ public class JpegImage : IImageCanvas
 
                 case MarkerCodes.DHT:
                     {
-                        for (var i = 0; i < length;)
+                        for (var i = 2; i < length;)
                         {
                             i += 1 + (1 * 16);
                             if (length < i) throw new InvalidDataException("Invalid Huffman table length");
@@ -80,7 +80,7 @@ public class JpegImage : IImageCanvas
                         height = BinaryPrimitives.ReadUInt16BigEndian(sof[1..3]);
                         width = BinaryPrimitives.ReadUInt16BigEndian(sof[3..5]);
                         var number_of_components = sof[5];
-                        if (length != 6 + (number_of_components * 3)) throw new InvalidDataException($"Invalid Number of image components in frame({number_of_components})");
+                        if (length != 8 + (number_of_components * 3)) throw new InvalidDataException($"Invalid Number of image components in frame({number_of_components})");
                         var comps = Lists.Repeat(() => (Id: stream.ReadUByte(), HorizontalVertical: stream.ReadUByte(), DestinationSelector: stream.ReadUByte()))
                             .Take(number_of_components)
                             .ToArray();
@@ -90,7 +90,7 @@ public class JpegImage : IImageCanvas
                 case MarkerCodes.SOS:
                     {
                         var number_of_components = stream.ReadUByte();
-                        if (length != 1 + (number_of_components * 2) + 3) throw new InvalidDataException($"Invalid Number of image components in scan({number_of_components})");
+                        if (length != 6 + (number_of_components * 2)) throw new InvalidDataException($"Invalid Number of image components in scan({number_of_components})");
                         var comps = Lists.Repeat(() => (ScanComponentSelector: stream.ReadUByte(), TableDestinationSelectorDCAC: stream.ReadUByte()))
                             .Take(number_of_components)
                             .ToArray();
@@ -103,7 +103,7 @@ public class JpegImage : IImageCanvas
                     }
 
                 default:
-                    stream.Position += length;
+                    stream.Position += length - 2;
                     break;
             }
         }
