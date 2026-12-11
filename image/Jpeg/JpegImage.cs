@@ -21,6 +21,9 @@ public class JpegImage : IImageCanvas
         var soi = FindNextMarker(stream);
         Debug.Assert(soi == MarkerCodes.SOI);
 
+        int width = 0;
+        int height = 0;
+        int precision = 0;
         while (true)
         {
             var marker = FindNextMarker(stream);
@@ -73,15 +76,30 @@ public class JpegImage : IImageCanvas
                 case MarkerCodes.SOF0:
                     {
                         var sof = stream.ReadExactly(6).AsSpan();
-                        var precision = sof[0];
-                        var height = BinaryPrimitives.ReadUInt16BigEndian(sof[1..3]);
-                        var width = BinaryPrimitives.ReadUInt16BigEndian(sof[3..5]);
+                        precision = sof[0];
+                        height = BinaryPrimitives.ReadUInt16BigEndian(sof[1..3]);
+                        width = BinaryPrimitives.ReadUInt16BigEndian(sof[3..5]);
                         var number_of_components = sof[5];
                         if (length != 6 + (number_of_components * 3)) throw new InvalidDataException($"Invalid Number of image components in frame({number_of_components})");
                         var comps = Lists.Repeat(() => (Id: stream.ReadUByte(), HorizontalVertical: stream.ReadUByte(), DestinationSelector: stream.ReadUByte()))
                             .Take(number_of_components)
                             .ToArray();
-                        return new() { Width = width, Height = height, Precision = precision, Canvas = [] };
+                        break;
+                    }
+
+                case MarkerCodes.SOS:
+                    {
+                        var number_of_components = stream.ReadUByte();
+                        if (length != 1 + (number_of_components * 2) + 3) throw new InvalidDataException($"Invalid Number of image components in scan({number_of_components})");
+                        var comps = Lists.Repeat(() => (ScanComponentSelector: stream.ReadUByte(), TableDestinationSelectorDCAC: stream.ReadUByte()))
+                            .Take(number_of_components)
+                            .ToArray();
+                        var spectral_start = stream.ReadUByte();
+                        var spectral_end = stream.ReadUByte();
+                        var successive_approximation = stream.ReadUByte();
+                        var successive_approximation_high = successive_approximation >> 4;
+                        var successive_approximation_low = successive_approximation & 0x0F;
+                        break;
                     }
 
                 default:
@@ -89,7 +107,7 @@ public class JpegImage : IImageCanvas
                     break;
             }
         }
-        throw new();
+        return new() { Width = width, Height = height, Precision = precision, Canvas = [] };
     }
 
     public static MarkerCodes FindNextMarker(Stream stream)
