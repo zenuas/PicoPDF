@@ -24,6 +24,10 @@ public class JpegImage : IImageCanvas
         int width = 0;
         int height = 0;
         int precision = 0;
+        byte[][][] huffman_codes = [
+                /* 0 = DC */ [[], [], [], []],
+                /* 1 = AC */ [[], [], [], []],
+            ];
         while (true)
         {
             var marker = FindNextMarker(stream);
@@ -36,18 +40,18 @@ public class JpegImage : IImageCanvas
                         for (var i = 2; i < length;)
                         {
                             var p_t = stream.ReadUByte();
-                            var table_precision = p_t >> 4;
-                            var table_identifier = p_t & 0x0F;
-                            if (table_precision == 0)
+                            var quantization_table_precision = p_t >> 4;
+                            var quantization_table_identifier = p_t & 0x0F;
+                            if (quantization_table_precision == 0)
                             {
                                 i += (64 * 1) + 1;
-                                if (length < i) throw new InvalidDataException($"Invalid Quantization table element precision({table_precision})");
+                                if (length < i) throw new InvalidDataException($"Invalid Quantization table element precision({quantization_table_precision})");
                                 var q = Lists.Repeat(stream.ReadUByte).Take(64).ToArray();
                             }
                             else
                             {
                                 i += (64 * 2) + 1;
-                                if (length < i) throw new InvalidDataException($"Invalid Quantization table element precision({table_precision})");
+                                if (length < i) throw new InvalidDataException($"Invalid Quantization table element precision({quantization_table_precision})");
                                 var q = Lists.Repeat(stream.ReadUShortByBigEndian).Take(64).ToArray();
                             }
                         }
@@ -68,7 +72,7 @@ public class JpegImage : IImageCanvas
                             var huffman_size = huffman_codes_of_length.Sum(x => x);
                             i += huffman_size;
                             if (huffman_size > 256 || length < i) throw new InvalidDataException($"Invalid Huffman table size({huffman_size})");
-                            var Huffman_code = stream.ReadExactly(huffman_size);
+                            huffman_codes[table_class][table_identifier] = stream.ReadExactly(huffman_size);
                         }
                         break;
                     }
@@ -145,5 +149,9 @@ public class JpegImage : IImageCanvas
         var marker = FindNextMarker(stream, b1);
         if ((ushort)marker is 0xFF00 or 0xFFFF) return null;
         return marker;
+    }
+
+    public static void HuffmanEntropyDecode()
+    {
     }
 }
