@@ -18,9 +18,9 @@ public class JpegFileTest
     }
 
     [Fact]
-    public void Mono8x8()
+    public void Mono8x8_8bpp()
     {
-        var image = ImageLoader.FromFile("../../../../test-case/jpeg-test/mono8x8.jpg");
+        var image = ImageLoader.FromFile("../../../../test-case/jpeg-test/mono8x8_8bpp.jpg");
         var jpeg = Assert.IsType<JpegImage>(image);
         Assert.Equal(jpeg.Width, 8);
         Assert.Equal(jpeg.Height, 8);
@@ -28,9 +28,19 @@ public class JpegFileTest
     }
 
     [Fact]
-    public void Mono8x8_SOIbeforeFF()
+    public void Mono8x8_24bpp()
     {
-        var image = ImageLoader.FromFile("../../../../test-case/jpeg-test/mono8x8_SOIbeforeFillByte.jpg");
+        var image = ImageLoader.FromFile("../../../../test-case/jpeg-test/mono8x8_24bpp.jpg");
+        var jpeg = Assert.IsType<JpegImage>(image);
+        Assert.Equal(jpeg.Width, 8);
+        Assert.Equal(jpeg.Height, 8);
+        Assert.Equal(jpeg.Precision, 8);
+    }
+
+    [Fact]
+    public void Mono8x8_24bpp_SOIbeforeFF()
+    {
+        var image = ImageLoader.FromFile("../../../../test-case/jpeg-test/mono8x8_24bpp_SOIbeforeFillByte.jpg");
         var jpeg = Assert.IsType<JpegImage>(image);
         Assert.Equal(jpeg.Width, 8);
         Assert.Equal(jpeg.Height, 8);
