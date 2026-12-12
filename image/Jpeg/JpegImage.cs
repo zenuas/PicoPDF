@@ -119,7 +119,9 @@ public class JpegImage : IImageCanvas
             var b1 = stream.ReadUByte();
             if (b1 != 0xFF) continue;
 
-            return FindNextMarker(stream, b1);
+            var marker = FindNextMarker(stream, b1);
+            if ((ushort)marker is 0xFF00 or 0xFFFF) continue;
+            return marker;
         }
     }
 
@@ -139,6 +141,9 @@ public class JpegImage : IImageCanvas
         var b1 = stream.ReadUByte();
         if (b1 != 0xFF) return null;
 
-        return FindNextMarker(stream, b1);
+        // All markers shall be assigned two-byte codes: a X’FF’ byte followed by a second byte which is not equal to 0 or X’FF’.
+        var marker = FindNextMarker(stream, b1);
+        if ((ushort)marker is 0xFF00 or 0xFFFF) return null;
+        return marker;
     }
 }
