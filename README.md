@@ -16,10 +16,28 @@ PicoPDFは知っている最小のSI接頭語にちなんで名付けた。
 
 ## Usage
 
+Program.cs  
 ```cs
-var datas = new Data[] { ... };
+var datas = new Data[] {
+	new Data { Foo = 1, Bar = "abc", Baz = 123.5f },
+	new Data { Foo = 2, Bar = "def", Baz = 234.5f },
+	new Data { Foo = 3, Bar = "efg", Baz = 345.5f },
+};
 
 PicoPDF.PdfFactory.CreateBind("example.json", datas).Save("example.pdf");
+```
+
+example.json  
+```json
+{
+	"Sections": [
+		{"Type": "DetailSection", "Name": "Detail", "Height": 50, "Elements": [
+			{"Type": "BindElement", "Bind": "Foo", "Size": 30, "X": 10, "Y": 0},
+			{"Type": "BindElement", "Bind": "Bar", "Size": 30, "X": 10, "Y": 10},
+			{"Type": "BindElement", "Bind": "Baz", "Size": 30, "X": 10, "Y": 20},
+		]},
+	],
+}
 ```
 
 ## Json definition file
