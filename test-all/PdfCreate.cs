@@ -126,8 +126,8 @@ public class PdfCreate : FontRegisterCommand
 
     public static object AutoConvert(string s) =>
         int.TryParse(s, out var n) ? n :
-        DateTime.TryParse(s, out var d) ? d :
         double.TryParse(s, out var f) ? f :
+        DateTime.TryParse(s, out var d) ? d :
         s;
 
     public static void FixedIVSetup(Span<byte> bytes) => bytes.Clear();
