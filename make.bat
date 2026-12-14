@@ -60,7 +60,7 @@
 	@exit /b %ERRORLEVEL%
 
 :sample
-	dotnet run --project test-all --no-launch-profile -c Release            -- create --work-directory docs/sample --register-user-font docs/sample --debug false --contents-deflate true --cmap-deflate true
+	dotnet run --project test-all --no-launch-profile -c Release            -- create --work-directory docs/sample --register-user-font docs/sample --output-directory docs/sample --debug false --contents-deflate true --cmap-deflate true
 	dotnet run --project test-all --no-launch-profile -c Release --no-build -- font-export --font docs/sample/NotoSansJP-Regular.ttf    -o docs/sample/subset-ttf.ttf abc
 	dotnet run --project test-all --no-launch-profile -c Release --no-build -- font-export --font docs/sample/NotoSansCJK-Regular.ttc,0 -o docs/sample/subset-cff.otf abc
 	dotnet run --project test-all --no-launch-profile -c Release --no-build -- manual-args --font docs/sample/NotoSansJP-Regular.ttf    -o docs/sample/subset-ttf.pdf TTF-subset
