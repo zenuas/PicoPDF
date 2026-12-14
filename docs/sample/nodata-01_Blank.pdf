@@ -3,30 +3,23 @@
 
 1 0 obj
 <<
-  /Type /Catalog
-  /Pages 2 0 R
+  /Type /Pages
+  /Count 1
+  /Kids [ 2 0 R ]
 >>
 endobj
 
 2 0 obj
 <<
-  /Type /Pages
-  /Count 1
-  /Kids [ 3 0 R ]
->>
-endobj
-
-3 0 obj
-<<
   /Type /Page
-  /Contents 4 0 R
-  /Parent 2 0 R
+  /Contents 3 0 R
+  /Parent 1 0 R
   /MediaBox [ 0 0 300 400 ]
   /Resources << /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ] >>
 >>
 endobj
 
-4 0 obj
+3 0 obj
 <<
   /Filter /FlateDecode
   /Length 0
@@ -36,18 +29,25 @@ stream
 endstream
 endobj
 
+4 0 obj
+<<
+  /Type /Catalog
+  /Pages 1 0 R
+>>
+endobj
+
 xref
 0 5
 0000000000 65535 f
 0000000016 00000 n
-0000000070 00000 n
-0000000136 00000 n
-0000000301 00000 n
+0000000082 00000 n
+0000000247 00000 n
+0000000322 00000 n
 
 trailer
 <<
   /Size 5
-  /Root 1 0 R
+  /Root 4 0 R
 >>
 startxref
 376

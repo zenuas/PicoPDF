@@ -1,0 +1,11 @@
+{
+	"DefaultFont": "Noto Sans JP Regular",
+	"Detail": "Detail",
+	"Sections": [
+		{"Type": "DetailSection", "Name": "Detail", "Height": 50, "Elements": [
+			{"Type": "BindElement", "Bind": "Foo", "Size": 30, "X": 10, "Y": 10},
+			{"Type": "BindElement", "Bind": "Bar", "Size": 30, "X": 50, "Y": 10},
+			{"Type": "BindElement", "Bind": "Baz", "Size": 30, "X": 300, "Y": 10},
+		]},
+	],
+}
