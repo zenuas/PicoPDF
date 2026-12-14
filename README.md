@@ -150,7 +150,6 @@ graph TD;
     subgraph factory ["PdfFactory.CreateBind"]
       direction TB;
       
-      data;
       font;
       CreatePageFromJsonFile;
       CreatePageFromJson;
