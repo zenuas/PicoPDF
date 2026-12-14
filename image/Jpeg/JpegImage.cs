@@ -24,10 +24,11 @@ public class JpegImage : IImageCanvas
         int width = 0;
         int height = 0;
         int precision = 0;
-        byte[][][] huffman_codes = [
-                /* 0 = DC */ [[], [], [], []],
-                /* 1 = AC */ [[], [], [], []],
+        HuffmanTable?[][] huffman_codes = [
+                /* 0 = DC */ [null, null, null],
+                /* 1 = AC */ [null, null, null],
             ];
+        ImageComponent[] image_components = [];
         while (true)
         {
             var marker = FindNextMarker(stream);
@@ -72,7 +73,7 @@ public class JpegImage : IImageCanvas
                             var huffman_size = huffman_codes_of_length.Sum(x => x);
                             i += huffman_size;
                             if (huffman_size > 256 || length < i) throw new InvalidDataException($"Invalid Huffman table size({huffman_size})");
-                            huffman_codes[table_class][table_identifier] = stream.ReadExactly(huffman_size);
+                            huffman_codes[table_class][table_identifier] = HuffmanTable.Build(huffman_codes_of_length, stream.ReadExactly(huffman_size));
                         }
                         break;
                     }
@@ -85,7 +86,19 @@ public class JpegImage : IImageCanvas
                         width = BinaryPrimitives.ReadUInt16BigEndian(sof[3..5]);
                         var number_of_components = sof[5];
                         if (length != 8 + (number_of_components * 3)) throw new InvalidDataException($"Invalid Number of image components in frame({number_of_components})");
-                        var comps = Lists.Repeat(() => (Id: stream.ReadUByte(), HorizontalVertical: stream.ReadUByte(), DestinationSelector: stream.ReadUByte()))
+                        image_components = Lists.Repeat(() =>
+                            {
+                                var component_id = stream.ReadUByte();
+                                var sampling_factor_hv = stream.ReadUByte();
+                                var quantization_table_destination_selector = stream.ReadUByte();
+                                return new ImageComponent
+                                {
+                                    ComponentID = component_id,
+                                    HorizontalSamplingFactor = sampling_factor_hv >> 4,
+                                    VerticalSamplingFactor = sampling_factor_hv & 0x0F,
+                                    QuantizationTableDestinationSelector = quantization_table_destination_selector,
+                                };
+                            })
                             .Take(number_of_components)
                             .ToArray();
                         break;
@@ -151,7 +164,7 @@ public class JpegImage : IImageCanvas
         return marker;
     }
 
-    public static void HuffmanEntropyDecode()
+    public static void HuffmanEntropyDecode(HuffmanTable[] dc, HuffmanTable[] ac)
     {
     }
 }
