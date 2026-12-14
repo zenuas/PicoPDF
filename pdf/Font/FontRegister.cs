@@ -61,7 +61,7 @@ public class FontRegister : IFontRegister
             {
                 AddFont(name, opt);
             }
-            fontdata = Fonts[name];
+            fontdata = Fonts[fullpath];
         }
         var font = FontLoader.LoadFont(fontdata.Value, opt);
         var prop = new PropertyGetSet<IOpenTypeHeader>() { Value = font };
