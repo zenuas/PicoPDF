@@ -21,7 +21,7 @@ Program.cs
 var datas = new Data[] {
 	new Data { Foo = 1, Bar = "Hello", Baz = 123.5f },
 	new Data { Foo = 2, Bar = "World", Baz = 234.5f },
-	new Data { Foo = 3, Bar = "こんにちわ", Baz = 345.5f },
+	new Data { Foo = 3, Bar = "こんにちは", Baz = 345.5f },
 };
 
 PicoPDF.PdfFactory.CreateBind("example.json", datas).Save("example.pdf");
