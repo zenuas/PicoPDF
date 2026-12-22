@@ -24,9 +24,9 @@ public class JpegImage : IImageCanvas
         int width = 0;
         int height = 0;
         int precision = 0;
-        HuffmanTable?[][] huffman_codes = [
-                /* 0 = DC */ [null, null, null],
-                /* 1 = AC */ [null, null, null],
+        (int Bit, uint HuffCode, byte HuffVal)[][][] huffman_codes = [
+                /* 0 = DC */ [[], [], []],
+                /* 1 = AC */ [[], [], []],
             ];
         ImageComponent[] image_components = [];
         while (true)
@@ -164,7 +164,7 @@ public class JpegImage : IImageCanvas
         return marker;
     }
 
-    public static void HuffmanEntropyDecode(HuffmanTable[] dc, HuffmanTable[] ac)
+    public static void HuffmanEntropyDecode((int Bit, uint Huffcode)[][] dc, (int Bit, uint Huffcode)[][] ac)
     {
     }
 }

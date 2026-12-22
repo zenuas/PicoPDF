@@ -46,4 +46,14 @@ public class JpegFileTest
         Assert.Equal(jpeg.Height, 8);
         Assert.Equal(jpeg.Precision, 8);
     }
+
+    [Fact]
+    public void Gray8x8_8bpp()
+    {
+        var image = ImageLoader.FromFile("../../../../test-case/jpeg-test/gray8x8_8bpp.jpg");
+        var jpeg = Assert.IsType<JpegImage>(image);
+        Assert.Equal(jpeg.Width, 8);
+        Assert.Equal(jpeg.Height, 8);
+        Assert.Equal(jpeg.Precision, 8);
+    }
 }
