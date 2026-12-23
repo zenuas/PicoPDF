@@ -1,10 +1,29 @@
 ﻿using Image.Jpeg;
+using System;
 using Xunit;
 
 namespace PicoPDF.Test;
 
 public class HuffmanTableTest
 {
+    [Fact]
+    public void HuffmanTable_Error_Test()
+    {
+        var huffman_codes_of_length = new byte[] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+        var huffman_codes = new byte[] { };
+        var ex1 = Assert.Throws<ArgumentException>(() => HuffmanTable.Build([], huffman_codes));
+        Assert.Equal("The huffman_codes_of_length.Length must be 16. (Parameter 'huffman_codes_of_length')", ex1.Message);
+
+        var ex2 = Assert.Throws<ArgumentException>(() => HuffmanTable.Build(huffman_codes_of_length, huffman_codes, [(0, 0, 0)]));
+        Assert.Equal("The huffman_vals.Length and huffman_codes.Length do not match.", ex2.Message);
+
+        var ex3 = Assert.Throws<IndexOutOfRangeException>(() => HuffmanTable.Build([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], huffman_codes));
+        Assert.Equal("Index was outside the bounds of the array.", ex3.Message);
+
+        var ex4 = Assert.Throws<ArgumentException>(() => HuffmanTable.Build([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [10, 20]));
+        Assert.Equal("The huffman_vals.Length does not match the sum of the elements in huffman_codes_of_length.", ex4.Message);
+    }
+
     [Fact]
     public void HuffmanTable_0_Test()
     {
