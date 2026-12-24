@@ -1,5 +1,6 @@
 ﻿using Image.Jpeg;
 using System;
+using System.IO;
 using Xunit;
 
 namespace PicoPDF.Test;
@@ -20,8 +21,11 @@ public class HuffmanTableTest
         var ex3 = Assert.Throws<IndexOutOfRangeException>(() => HuffmanTable.Build([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], huffman_codes));
         Assert.Equal("Index was outside the bounds of the array.", ex3.Message);
 
-        var ex4 = Assert.Throws<ArgumentException>(() => HuffmanTable.Build([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [10, 20]));
+        var ex4 = Assert.Throws<InvalidDataException>(() => HuffmanTable.Build([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [10, 20]));
         Assert.Equal("The huffman_vals.Length does not match the sum of the elements in huffman_codes_of_length.", ex4.Message);
+
+        var ex5 = Assert.Throws<InvalidDataException>(() => HuffmanTable.Build([2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [10, 20]));
+        Assert.Equal("The all-1 Huffman code is reserved.", ex5.Message);
     }
 
     [Fact]
