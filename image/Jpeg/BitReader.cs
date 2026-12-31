@@ -6,7 +6,7 @@ namespace Image.Jpeg;
 public class BitReader
 {
     public required Stream Stream { get; init; }
-    public int ByteBuffer { get; protected set; } = -1;
+    public byte ByteBuffer { get; protected set; }
     public int RemainingBits { get; protected set; } = 0;
 
     public int Read()
@@ -35,4 +35,20 @@ public class BitReader
         RemainingBits--;
         return ((ByteBuffer <<= 1) & 0x80) != 0 ? 1 : 0;
     }
+
+    public int ReadBits(int count)
+    {
+        var bits = 0;
+        for (var i = 0; i < count; i++)
+        {
+            var b = Read();
+            if (b is not (0 or 1)) throw new InvalidDataException("Unexpected marker while reading bits.");
+            bits = (bits << 1) | b;
+        }
+        return bits;
+    }
+
+    public void ClearBuffer() => RemainingBits = 0;
+
+    public static bool IsValidBits(int bits) => bits is >= 0 and <= 0xFF;
 }
