@@ -161,6 +161,7 @@ public class JpegImage : IImageCanvas
                             var comp = image_components.Where(x => x.ComponentID == scan_component_selector).First();
                             comp.DCEntropyCodingTable = huffman_codes[0][table_destination_selector_dcac >> 4];
                             comp.ACEntropyCodingTable = huffman_codes[1][table_destination_selector_dcac & 0x0F];
+                            comp.Samples = new ushort[comp.Width * comp.Height];
                             comps[i] = comp;
                         }
                         var spectral_start = stream.ReadUByte();
@@ -172,12 +173,6 @@ public class JpegImage : IImageCanvas
                         // read ECS
                         var max_h = image_components.Max(x => x.HorizontalSamplingFactor);
                         var max_v = image_components.Max(x => x.VerticalSamplingFactor);
-                        foreach (var comp in comps)
-                        {
-                            var w = (((width * comp.HorizontalSamplingFactor) + max_h) - 1) / max_h;
-                            var h = (((height * comp.VerticalSamplingFactor) + max_v) - 1) / max_v;
-                            comp.Samples = new ushort[w * h];
-                        }
                         var mcu_x = (width + ((max_h * 8) - 1)) / (max_h * 8);
                         var mcu_y = (height + ((max_v * 8) - 1)) / (max_v * 8);
                         var max_mcu = mcu_x * mcu_y;
@@ -230,7 +225,7 @@ public class JpegImage : IImageCanvas
 
                                             var block_x = (x * comp.HorizontalSamplingFactor) + h;
                                             var block_y = (y * comp.VerticalSamplingFactor) + v;
-                                            CopyBlock(samples, comp.Samples, comp.Width, block_x, block_y);
+                                            CopyBlock(samples, comp.Samples, comp.Width, comp.Height, block_x, block_y);
                                         }
                                     }
                                 }
@@ -398,18 +393,23 @@ public class JpegImage : IImageCanvas
         }
     }
 
-    public static void CopyBlock(ReadOnlySpan<ushort> block8x8, Span<ushort> samples, int samples_width, int block_x, int block_y)
+    public static void CopyBlock(ReadOnlySpan<ushort> block8x8, Span<ushort> samples, int samples_width, int samples_height, int block_x, int block_y)
     {
         var block_8x = block_x * 8;
         var block_8y = block_y * 8;
-        for (var y = 0; y < 8; y++)
+
+        var copy_width = Math.Min(8, samples_width - block_8x);
+        var copy_height = Math.Min(8, samples_height - block_8y);
+        if (copy_width <= 0 || copy_height <= 0) return;
+
+        for (var y = 0; y < copy_height; y++)
         {
             var source_offset = y * 8;
             var destination_offset = ((block_8y + y) * samples_width) + block_8x;
 
             block8x8
-                .Slice(source_offset, 8)
-                .CopyTo(samples.Slice(destination_offset, 8));
+                .Slice(source_offset, copy_width)
+                .CopyTo(samples.Slice(destination_offset, copy_width));
         }
     }
 }
