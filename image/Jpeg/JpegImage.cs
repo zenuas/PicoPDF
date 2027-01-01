@@ -228,8 +228,8 @@ public class JpegImage : IImageCanvas
                                             // Inverse Discrete Cosine Transform
                                             InverseDiscreteCosineTransform(coefficients, samples, precision);
 
-                                            var block_x = (mcu_x * comp.HorizontalSamplingFactor) + h;
-                                            var block_y = (mcu_y * comp.VerticalSamplingFactor) + v;
+                                            var block_x = (x * comp.HorizontalSamplingFactor) + h;
+                                            var block_y = (y * comp.VerticalSamplingFactor) + v;
                                             CopyBlock(samples, comp.Samples, comp.Width, block_x, block_y);
                                         }
                                     }
