@@ -33,7 +33,9 @@ public class BitReader
             RemainingBits = 8;
         }
         RemainingBits--;
-        return ((ByteBuffer <<= 1) & 0x80) != 0 ? 1 : 0;
+        var b = (ByteBuffer & 0x80) != 0 ? 1 : 0;
+        ByteBuffer <<= 1;
+        return b;
     }
 
     public int ReadBits(int count)
