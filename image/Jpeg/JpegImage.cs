@@ -69,106 +69,20 @@ public class JpegImage : IImageCanvas
             switch (marker)
             {
                 case MarkerCodes.DQT:
-                    {
-                        for (var i = 2; i < length;)
-                        {
-                            var p_t = stream.ReadUByte();
-                            var quantization_table_precision = p_t >> 4;
-                            var quantization_table_identifier = p_t & 0x0F;
-                            if (quantization_table_precision == 0)
-                            {
-                                i += (64 * 1) + 1;
-                                if (length < i) throw new InvalidDataException($"Invalid Quantization table element precision({quantization_table_precision})");
-                                quantization_tables[quantization_table_identifier] = Lists.Repeat(() => (ushort)stream.ReadUByte()).Take(64).ToArray();
-                            }
-                            else
-                            {
-                                i += (64 * 2) + 1;
-                                if (length < i) throw new InvalidDataException($"Invalid Quantization table element precision({quantization_table_precision})");
-                                quantization_tables[quantization_table_identifier] = Lists.Repeat(stream.ReadUShortByBigEndian).Take(64).ToArray();
-                            }
-                        }
-                        break;
-                    }
+                    ReadDefineQuantizationTables(stream, length, quantization_tables);
+                    break;
 
                 case MarkerCodes.DHT:
-                    {
-                        for (var i = 2; i < length;)
-                        {
-                            i += 1 + (1 * 16);
-                            if (length < i) throw new InvalidDataException("Invalid Huffman table length");
-
-                            var tc_th = stream.ReadUByte();
-                            var table_class = tc_th >> 4;
-                            var table_identifier = tc_th & 0x0F;
-                            var huffman_codes_of_length = stream.ReadExactly(16);
-                            var huffman_size = huffman_codes_of_length.Sum(x => x);
-                            i += huffman_size;
-                            if (huffman_size > 256 || length < i) throw new InvalidDataException($"Invalid Huffman table size({huffman_size})");
-                            huffman_codes[table_class][table_identifier] = HuffmanTable.Build(huffman_codes_of_length, stream.ReadExactly(huffman_size));
-                        }
-                        break;
-                    }
+                    ReadDefineHuffmanTables(stream, length, huffman_codes);
+                    break;
 
                 case MarkerCodes.SOF0:
-                    {
-                        var sof = stream.ReadExactly(6).AsSpan();
-                        precision = sof[0];
-                        height = BinaryPrimitives.ReadUInt16BigEndian(sof[1..3]);
-                        width = BinaryPrimitives.ReadUInt16BigEndian(sof[3..5]);
-                        var number_of_components = sof[5];
-                        if (length != 8 + (number_of_components * 3)) throw new InvalidDataException($"Invalid Number of image components in frame({number_of_components})");
-                        var components = Lists.Repeat(() =>
-                            {
-                                var component_id = stream.ReadUByte();
-                                var sampling_factor_hv = stream.ReadUByte();
-                                var quantization_table_destination_selector = stream.ReadUByte();
-                                return (
-                                    ComponentID: component_id,
-                                    HorizontalSamplingFactor: sampling_factor_hv >> 4,
-                                    VerticalSamplingFactor: sampling_factor_hv & 0x0F,
-                                    QuantizationTableDestinationSelector: quantization_table_destination_selector
-                                );
-                            })
-                            .Take(number_of_components)
-                            .ToArray();
-                        var max_h = components.Max(x => x.HorizontalSamplingFactor);
-                        var max_v = components.Max(x => x.VerticalSamplingFactor);
-                        image_components = components
-                            .Select(x => new ImageComponent
-                            {
-                                ComponentID = x.ComponentID,
-                                HorizontalSamplingFactor = x.HorizontalSamplingFactor,
-                                VerticalSamplingFactor = x.VerticalSamplingFactor,
-                                Width = (((width * x.HorizontalSamplingFactor) + max_h) - 1) / max_h,
-                                Height = (((height * x.VerticalSamplingFactor) + max_v) - 1) / max_v,
-                                QuantizationTableDestinationSelector = x.QuantizationTableDestinationSelector,
-                            })
-                            .ToArray();
-                        break;
-                    }
+                    (width, height, precision, image_components) = ReadBaselineDCTFrame(stream, length);
+                    break;
 
                 case MarkerCodes.SOS:
                     {
-                        var number_of_components = stream.ReadUByte();
-                        if (length != 6 + (number_of_components * 2)) throw new InvalidDataException($"Invalid Number of image components in scan({number_of_components})");
-                        var comps = new ImageComponent[number_of_components];
-                        for (var i = 0; i < number_of_components; i++)
-                        {
-                            var scan_component_selector = stream.ReadUByte();
-                            var table_destination_selector_dcac = stream.ReadUByte();
-
-                            var comp = image_components.Where(x => x.ComponentID == scan_component_selector).First();
-                            comp.DCEntropyCodingTable = huffman_codes[0][table_destination_selector_dcac >> 4];
-                            comp.ACEntropyCodingTable = huffman_codes[1][table_destination_selector_dcac & 0x0F];
-                            comp.Samples = new ushort[comp.Width * comp.Height];
-                            comps[i] = comp;
-                        }
-                        var spectral_start = stream.ReadUByte();
-                        var spectral_end = stream.ReadUByte();
-                        var successive_approximation = stream.ReadUByte();
-                        var successive_approximation_high = successive_approximation >> 4;
-                        var successive_approximation_low = successive_approximation & 0x0F;
+                        var (comps, _, _, _, _) = ReadStartOfScan(stream, length, huffman_codes, image_components);
 
                         // read ECS
                         var max_h = image_components.Max(x => x.HorizontalSamplingFactor);
@@ -189,111 +103,29 @@ public class JpegImage : IImageCanvas
                                     {
                                         for (var h = 0; h < comp.HorizontalSamplingFactor; h++)
                                         {
-                                            var dc_category = DecodeHuffmanSymbol(reader, comp.DCEntropyCodingTable);
-                                            if (dc_category is < 0 or > 11) throw new InvalidDataException("Invalid DC category.");
-                                            comp.DcPredictor += Extend(reader.ReadBits(dc_category), dc_category);
-
-                                            coefficients.Clear();
-                                            coefficients[0] = comp.DcPredictor;
-                                            for (var i = 1; i < 64; i++)
-                                            {
-                                                var ac_symbol = DecodeHuffmanSymbol(reader, comp.ACEntropyCodingTable);
-                                                if (!BitReader.IsValidBits(ac_symbol)) throw new InvalidDataException("Invalid AC symbol.");
-                                                if (ac_symbol == 0x00) break; // EOB
-                                                if (ac_symbol == 0xF0) // ZRL
-                                                {
-                                                    i += 15;
-                                                    continue;
-                                                }
-
-                                                var run = (ac_symbol >> 4) & 0x0F;
-                                                var size = ac_symbol & 0x0F;
-                                                if (size is < 1 or > 10) throw new InvalidDataException("Invalid AC size.");
-                                                i += run;
-                                                coefficients[i] = Extend(reader.ReadBits(size), size);
-                                            }
-
-                                            // Dequantization
-                                            var q = quantization_tables[comp.QuantizationTableDestinationSelector];
-                                            for (var i = 0; i < 64; i++)
-                                            {
-                                                coefficients[i] *= q[i];
-                                            }
-
-                                            // Inverse Discrete Cosine Transform
+                                            DecodeDCTCoefficients(reader, comp, coefficients);
+                                            Dequantization(coefficients, quantization_tables[comp.QuantizationTableDestinationSelector]);
                                             InverseDiscreteCosineTransform(coefficients, samples, precision);
-
-                                            var block_x = (x * comp.HorizontalSamplingFactor) + h;
-                                            var block_y = (y * comp.VerticalSamplingFactor) + v;
-                                            CopyBlock(samples, comp.Samples, comp.Width, comp.Height, block_x, block_y);
+                                            CopyBlock(samples, comp.Samples, comp.Width, comp.Height, (x * comp.HorizontalSamplingFactor) + h, (y * comp.VerticalSamplingFactor) + v);
                                         }
                                     }
                                 }
-
-                                mcu_count++;
-                                if (restart_interval > 0 && mcu_count % restart_interval == 0 && mcu_count < max_mcu)
-                                {
-                                    reader.ClearBuffer();
-                                    var rst = reader.Read();
-                                    if (rst is < (int)MarkerCodes.RST0 or > (int)MarkerCodes.RST7 ||
-                                        rst - (int)MarkerCodes.RST0 != ((mcu_count - restart_interval) / restart_interval) % 8)
-                                    {
-                                        throw new InvalidDataException("Invalid restart marker.");
-                                    }
-                                    comps.Each(x => x.DcPredictor = 0);
-                                }
+                                _ = ProcessRestartMarker(reader, restart_interval, ++mcu_count, max_mcu, comps);
                             }
                         }
 
-                        if (comps.Length == 1)
+                        return new()
                         {
-                            var canvas = new IColor[height][];
-                            var precision_max = (1 << precision) - 1;
-                            var precision_half = (1 << (precision - 1)) - 1;
-
-                            for (var y = 0; y < height; y++)
+                            Width = width,
+                            Height = height,
+                            Precision = precision,
+                            Canvas = DetermineColorSpace(comps) switch
                             {
-                                var row = new IColor[width];
-                                for (var x = 0; x < width; x++)
-                                {
-                                    var value = comps[0].Samples[(y * width) + x];
-                                    if (precision == 8)
-                                    {
-                                        row[x] = GrayscaleColor8.FromGray((byte)value);
-                                    }
-                                    else
-                                    {
-                                        var v = ((value * 65535) + precision_half) / precision_max;
-                                        row[x] = GrayscaleColor16.FromGray(v);
-                                    }
-                                }
-                                canvas[y] = row;
+                                ColorSpaces.Grayscale => ConvertGrayscaleToColor(width, height, precision, comps[0]),
+                                ColorSpaces.YCbCr => ConvertYCbCrToColor(width, height, precision, comps),
+                                _ => throw new NotSupportedException("Unsupported color space."),
                             }
-                            return new()
-                            {
-                                Width = width,
-                                Height = height,
-                                Precision = precision,
-                                Canvas = canvas,
-                            };
-                        }
-                        else if (comps.Length == 3)
-                        {
-                            var canvas = new IColor[height][];
-                            var y_comp = comps.Where(x => x.ComponentID == 1).First();
-                            var cb_comp = comps.Where(x => x.ComponentID == 2).First();
-                            var cr_comp = comps.Where(x => x.ComponentID == 3).First();
-
-                            for (var y = 0; y < height; y++)
-                            {
-                                var row = new IColor[width];
-                                for (var x = 0; x < width; x++)
-                                {
-                                }
-                                canvas[y] = row;
-                            }
-                        }
-                        throw new NotSupportedException("Unsupported color space.");
+                        };
                     }
 
                 default:
@@ -302,6 +134,108 @@ public class JpegImage : IImageCanvas
             }
         }
         throw new NotSupportedException("Missing SOS marker.");
+    }
+
+    public static void ReadDefineQuantizationTables(Stream stream, int length, ushort[][] quantization_tables)
+    {
+        for (var i = 2; i < length;)
+        {
+            var p_t = stream.ReadUByte();
+            var quantization_table_precision = p_t >> 4;
+            var quantization_table_identifier = p_t & 0x0F;
+            if (quantization_table_precision == 0)
+            {
+                i += (64 * 1) + 1;
+                if (length < i) throw new InvalidDataException($"Invalid Quantization table element precision({quantization_table_precision})");
+                quantization_tables[quantization_table_identifier] = Lists.Repeat(() => (ushort)stream.ReadUByte()).Take(64).ToArray();
+            }
+            else
+            {
+                i += (64 * 2) + 1;
+                if (length < i) throw new InvalidDataException($"Invalid Quantization table element precision({quantization_table_precision})");
+                quantization_tables[quantization_table_identifier] = Lists.Repeat(stream.ReadUShortByBigEndian).Take(64).ToArray();
+            }
+        }
+    }
+
+    public static void ReadDefineHuffmanTables(Stream stream, int length, (int Bit, uint HuffCode, byte HuffVal)[][][] huffman_codes)
+    {
+        for (var i = 2; i < length;)
+        {
+            i += 1 + (1 * 16);
+            if (length < i) throw new InvalidDataException("Invalid Huffman table length");
+
+            var tc_th = stream.ReadUByte();
+            var table_class = tc_th >> 4;
+            var table_identifier = tc_th & 0x0F;
+            var huffman_codes_of_length = stream.ReadExactly(16);
+            var huffman_size = huffman_codes_of_length.Sum(x => x);
+            i += huffman_size;
+            if (huffman_size > 256 || length < i) throw new InvalidDataException($"Invalid Huffman table size({huffman_size})");
+            huffman_codes[table_class][table_identifier] = HuffmanTable.Build(huffman_codes_of_length, stream.ReadExactly(huffman_size));
+        }
+    }
+
+    public static (int Width, int Height, int Precision, ImageComponent[]) ReadBaselineDCTFrame(Stream stream, int length)
+    {
+        var sof = stream.ReadExactly(6).AsSpan();
+        var precision = sof[0];
+        var height = BinaryPrimitives.ReadUInt16BigEndian(sof[1..3]);
+        var width = BinaryPrimitives.ReadUInt16BigEndian(sof[3..5]);
+        var number_of_components = sof[5];
+        if (length != 8 + (number_of_components * 3)) throw new InvalidDataException($"Invalid Number of image components in frame({number_of_components})");
+        var components = Lists.Repeat(() =>
+            {
+                var component_id = stream.ReadUByte();
+                var sampling_factor_hv = stream.ReadUByte();
+                var quantization_table_destination_selector = stream.ReadUByte();
+                return (
+                    ComponentID: component_id,
+                    HorizontalSamplingFactor: sampling_factor_hv >> 4,
+                    VerticalSamplingFactor: sampling_factor_hv & 0x0F,
+                    QuantizationTableDestinationSelector: quantization_table_destination_selector
+                );
+            })
+            .Take(number_of_components)
+            .ToArray();
+        var max_h = components.Max(x => x.HorizontalSamplingFactor);
+        var max_v = components.Max(x => x.VerticalSamplingFactor);
+        return (width, height, precision, components
+            .Select(x => new ImageComponent
+            {
+                ComponentID = x.ComponentID,
+                HorizontalSamplingFactor = x.HorizontalSamplingFactor,
+                VerticalSamplingFactor = x.VerticalSamplingFactor,
+                Width = (((width * x.HorizontalSamplingFactor) + max_h) - 1) / max_h,
+                Height = (((height * x.VerticalSamplingFactor) + max_v) - 1) / max_v,
+                QuantizationTableDestinationSelector = x.QuantizationTableDestinationSelector,
+            })
+            .ToArray());
+    }
+
+    public static (ImageComponent[] Components, int SpectralStart, int SpectralEnd, int SuccessiveApproximationHigh, int SuccessiveApproximationLow)
+        ReadStartOfScan(Stream stream, int length, (int Bit, uint HuffCode, byte HuffVal)[][][] huffman_codes, ImageComponent[] image_components)
+    {
+        var number_of_components = stream.ReadUByte();
+        if (length != 6 + (number_of_components * 2)) throw new InvalidDataException($"Invalid Number of image components in scan({number_of_components})");
+        var comps = new ImageComponent[number_of_components];
+        for (var i = 0; i < number_of_components; i++)
+        {
+            var scan_component_selector = stream.ReadUByte();
+            var table_destination_selector_dcac = stream.ReadUByte();
+
+            var comp = image_components.Where(x => x.ComponentID == scan_component_selector).First();
+            comp.DCEntropyCodingTable = huffman_codes[0][table_destination_selector_dcac >> 4];
+            comp.ACEntropyCodingTable = huffman_codes[1][table_destination_selector_dcac & 0x0F];
+            comp.Samples = new ushort[comp.Width * comp.Height];
+            comps[i] = comp;
+        }
+        var spectral_start = stream.ReadUByte();
+        var spectral_end = stream.ReadUByte();
+        var successive_approximation = stream.ReadUByte();
+        var successive_approximation_high = successive_approximation >> 4;
+        var successive_approximation_low = successive_approximation & 0x0F;
+        return (comps, spectral_start, spectral_end, successive_approximation_high, successive_approximation_low);
     }
 
     public static MarkerCodes FindNextMarker(Stream stream)
@@ -364,6 +298,41 @@ public class JpegImage : IImageCanvas
         throw new InvalidDataException("Invalid Huffman code.");
     }
 
+    public static void DecodeDCTCoefficients(BitReader reader, ImageComponent comp, Span<int> coefficients)
+    {
+        var dc_category = DecodeHuffmanSymbol(reader, comp.DCEntropyCodingTable);
+        if (dc_category is < 0 or > 11) throw new InvalidDataException("Invalid DC category.");
+        comp.DcPredictor += Extend(reader.ReadBits(dc_category), dc_category);
+
+        coefficients.Clear();
+        coefficients[0] = comp.DcPredictor;
+        for (var i = 1; i < 64; i++)
+        {
+            var ac_symbol = DecodeHuffmanSymbol(reader, comp.ACEntropyCodingTable);
+            if (!BitReader.IsValidBits(ac_symbol)) throw new InvalidDataException("Invalid AC symbol.");
+            if (ac_symbol == 0x00) break; // EOB
+            if (ac_symbol == 0xF0) // ZRL
+            {
+                i += 15;
+                continue;
+            }
+
+            var run = (ac_symbol >> 4) & 0x0F;
+            var size = ac_symbol & 0x0F;
+            if (size is < 1 or > 10) throw new InvalidDataException("Invalid AC size.");
+            i += run;
+            coefficients[i] = Extend(reader.ReadBits(size), size);
+        }
+    }
+
+    public static void Dequantization(Span<int> coefficients, ReadOnlySpan<ushort> quantization_table)
+    {
+        for (var i = 0; i < 64; i++)
+        {
+            coefficients[i] *= quantization_table[i];
+        }
+    }
+
     public static int Extend(int v, int nbits) => v - ((((v << 1) >> nbits) - 1) & ((1 << nbits) - 1));
 
     public static readonly double InverseSqrt2 = 1.0 / Math.Sqrt(2.0);
@@ -411,5 +380,81 @@ public class JpegImage : IImageCanvas
                 .Slice(source_offset, copy_width)
                 .CopyTo(samples.Slice(destination_offset, copy_width));
         }
+    }
+
+    public static bool ProcessRestartMarker(BitReader reader, int restart_interval, int mcu_count, int max_mcu, ImageComponent[] comps)
+    {
+        if (restart_interval > 0 && mcu_count % restart_interval == 0 && mcu_count < max_mcu)
+        {
+            reader.ClearBuffer();
+            var rst = reader.Read();
+            if (rst is < (int)MarkerCodes.RST0 or > (int)MarkerCodes.RST7 ||
+                rst - (int)MarkerCodes.RST0 != ((mcu_count - restart_interval) / restart_interval) % 8)
+            {
+                throw new InvalidDataException("Invalid restart marker.");
+            }
+            comps.Each(x => x.DcPredictor = 0);
+            return true;
+        }
+        return false;
+    }
+
+    public static ColorSpaces DetermineColorSpace(ImageComponent[] image_components)
+    {
+        if (image_components.Length == 1)
+        {
+            return ColorSpaces.Grayscale;
+        }
+        else if (image_components.Length == 3)
+        {
+            return ColorSpaces.YCbCr;
+        }
+
+        return ColorSpaces.Unknown;
+    }
+
+    public static IColor[][] ConvertGrayscaleToColor(int width, int height, int precision, ImageComponent comp)
+    {
+        var canvas = new IColor[height][];
+        var precision_max = (1 << precision) - 1;
+        var precision_half = (1 << (precision - 1)) - 1;
+
+        for (var y = 0; y < height; y++)
+        {
+            var row = new IColor[width];
+            for (var x = 0; x < width; x++)
+            {
+                var value = comp.Samples[(y * comp.Width) + x];
+                if (precision == 8)
+                {
+                    row[x] = GrayscaleColor8.FromGray((byte)value);
+                }
+                else
+                {
+                    var v = ((value * 65535) + precision_half) / precision_max;
+                    row[x] = GrayscaleColor16.FromGray(v);
+                }
+            }
+            canvas[y] = row;
+        }
+        return canvas;
+    }
+
+    public static IColor[][] ConvertYCbCrToColor(int width, int height, int precision, ImageComponent[] comps)
+    {
+        var canvas = new IColor[height][];
+        var y_comp = comps.Where(x => x.ComponentID == 1).First();
+        var cb_comp = comps.Where(x => x.ComponentID == 2).First();
+        var cr_comp = comps.Where(x => x.ComponentID == 3).First();
+
+        for (var y = 0; y < height; y++)
+        {
+            var row = new IColor[width];
+            for (var x = 0; x < width; x++)
+            {
+            }
+            canvas[y] = row;
+        }
+        return canvas;
     }
 }
