@@ -366,9 +366,9 @@ public class JpegImage : IImageCanvas
         var level_shift = 1 << (precision - 1);
         var max_sample = (1 << precision) - 1;
 
-        for (var x = 0; x < 8; x++)
+        for (var y = 0; y < 8; y++)
         {
-            for (var y = 0; y < 8; y++)
+            for (var x = 0; x < 8; x++)
             {
                 var sum = 0.0;
                 for (var u = 0; u < 8; u++)
