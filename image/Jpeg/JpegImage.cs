@@ -86,34 +86,9 @@ public class JpegImage : IImageCanvas
                 case MarkerCodes.SOS:
                     {
                         var (comps, _, _, _, _) = ReadStartOfScan(stream, length, huffman_codes, image_components);
-
-                        // read ECS
                         var mcu_x = (width + ((max_h * 8) - 1)) / (max_h * 8);
                         var mcu_y = (height + ((max_v * 8) - 1)) / (max_v * 8);
-                        var max_mcu = mcu_x * mcu_y;
-                        var mcu_count = 0;
-                        var reader = new BitReader { Stream = stream };
-
-                        for (var y = 0; y < mcu_y; y++)
-                        {
-                            for (var x = 0; x < mcu_x; x++)
-                            {
-                                foreach (var comp in comps)
-                                {
-                                    for (var v = 0; v < comp.VerticalSamplingFactor; v++)
-                                    {
-                                        for (var h = 0; h < comp.HorizontalSamplingFactor; h++)
-                                        {
-                                            DecodeDCTCoefficients(reader, comp, coefficients);
-                                            Dequantization(coefficients, quantization_tables[comp.QuantizationTableDestinationSelector]);
-                                            InverseDiscreteCosineTransform(coefficients, samples, precision);
-                                            CopyBlock(samples, comp.Samples, comp.Width, comp.Height, (x * comp.HorizontalSamplingFactor) + h, (y * comp.VerticalSamplingFactor) + v);
-                                        }
-                                    }
-                                }
-                                _ = ProcessRestartMarker(reader, restart_interval, ++mcu_count, max_mcu, comps);
-                            }
-                        }
+                        ReadEntropyCodedSegment(stream, mcu_x, mcu_y, precision, huffman_codes, comps, quantization_tables, restart_interval);
                         break;
                     }
 
@@ -237,6 +212,46 @@ public class JpegImage : IImageCanvas
         var successive_approximation_high = successive_approximation >> 4;
         var successive_approximation_low = successive_approximation & 0x0F;
         return (comps, spectral_start, spectral_end, successive_approximation_high, successive_approximation_low);
+    }
+
+    public static void ReadEntropyCodedSegment(
+            Stream stream,
+            int mcu_x,
+            int mcu_y,
+            int precision,
+            (int Bit, uint HuffCode, byte HuffVal)[][][] huffman_codes,
+            ImageComponent[] comps,
+            ushort[][] quantization_tables,
+            int restart_interval
+        )
+    {
+        var max_mcu = mcu_x * mcu_y;
+        var mcu_count = 0;
+        var reader = new BitReader { Stream = stream };
+
+        Span<int> coefficients = stackalloc int[64];
+        Span<ushort> samples = stackalloc ushort[64];
+
+        for (var y = 0; y < mcu_y; y++)
+        {
+            for (var x = 0; x < mcu_x; x++)
+            {
+                foreach (var comp in comps)
+                {
+                    for (var v = 0; v < comp.VerticalSamplingFactor; v++)
+                    {
+                        for (var h = 0; h < comp.HorizontalSamplingFactor; h++)
+                        {
+                            DecodeDCTCoefficients(reader, comp, coefficients);
+                            Dequantization(coefficients, quantization_tables[comp.QuantizationTableDestinationSelector]);
+                            InverseDiscreteCosineTransform(coefficients, samples, precision);
+                            CopyBlock(samples, comp.Samples, comp.Width, comp.Height, (x * comp.HorizontalSamplingFactor) + h, (y * comp.VerticalSamplingFactor) + v);
+                        }
+                    }
+                }
+                _ = ProcessRestartMarker(reader, restart_interval, ++mcu_count, max_mcu, comps);
+            }
+        }
     }
 
     public static MarkerCodes FindNextMarker(Stream stream)
