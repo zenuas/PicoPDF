@@ -86,8 +86,8 @@ public class JpegImage : IImageCanvas
                 case MarkerCodes.SOS:
                     {
                         var (comps, _, _, _, _) = ReadStartOfScan(stream, length, huffman_codes, image_components);
-                        var mcu_x = (width + ((max_h * 8) - 1)) / (max_h * 8);
-                        var mcu_y = (height + ((max_v * 8) - 1)) / (max_v * 8);
+                        var mcu_x = comps.Length == 1 ? (comps[0].Width + 7) / 8 : (width + ((max_h * 8) - 1)) / (max_h * 8);
+                        var mcu_y = comps.Length == 1 ? (comps[0].Height + 7) / 8 : (height + ((max_v * 8) - 1)) / (max_v * 8);
                         ReadEntropyCodedSegment(stream, mcu_x, mcu_y, precision, huffman_codes, comps, quantization_tables, restart_interval);
                         break;
                     }
@@ -243,14 +243,17 @@ public class JpegImage : IImageCanvas
             {
                 foreach (var comp in comps)
                 {
-                    for (var v = 0; v < comp.VerticalSamplingFactor; v++)
+                    var max_v = comps.Length == 1 ? 1 : comp.VerticalSamplingFactor;
+                    var max_h = comps.Length == 1 ? 1 : comp.HorizontalSamplingFactor;
+
+                    for (var v = 0; v < max_v; v++)
                     {
-                        for (var h = 0; h < comp.HorizontalSamplingFactor; h++)
+                        for (var h = 0; h < max_h; h++)
                         {
                             DecodeDCTCoefficients(reader, comp, coefficients);
                             Dequantization(coefficients, quantization_tables[comp.QuantizationTableDestinationSelector]);
                             InverseDiscreteCosineTransform(coefficients, samples, precision);
-                            CopyBlock(samples, comp.Samples, comp.Width, comp.Height, (x * comp.HorizontalSamplingFactor) + h, (y * comp.VerticalSamplingFactor) + v);
+                            CopyBlock(samples, comp.Samples, comp.Width, comp.Height, (x * max_h) + h, (y * max_v) + v);
                         }
                     }
                 }
