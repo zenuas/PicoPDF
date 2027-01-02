@@ -381,7 +381,7 @@ public class JpegImage : IImageCanvas
                         sum += cu * cv * zigzag_coefficients[InverseZigZagOrder[(v * 8) + u]] * CosineTable[x, u] * CosineTable[y, v];
                     }
                 }
-                samples[(y * 8) + x] = (ushort)Math.Clamp(Math.Round((sum / 4.0) + level_shift), 0, max_sample);
+                samples[(y * 8) + x] = (ushort)Math.Clamp(Math.Round((sum / 4.0) + level_shift, MidpointRounding.AwayFromZero), 0, max_sample);
             }
         }
     }
@@ -508,17 +508,17 @@ public class JpegImage : IImageCanvas
                 if (precision == 8)
                 {
                     row[x] = RgbaColor8.FromRgb(
-                            (int)Math.Round(r),
-                            (int)Math.Round(g),
-                            (int)Math.Round(b)
+                            (int)Math.Round(r, MidpointRounding.AwayFromZero),
+                            (int)Math.Round(g, MidpointRounding.AwayFromZero),
+                            (int)Math.Round(b, MidpointRounding.AwayFromZero)
                         );
                 }
                 else
                 {
                     row[x] = RgbaColor16.FromRgb(
-                            (int)Math.Round(((r * 65535) + precision_half) / precision_max),
-                            (int)Math.Round(((g * 65535) + precision_half) / precision_max),
-                            (int)Math.Round(((b * 65535) + precision_half) / precision_max)
+                            (int)Math.Round(((r * 65535) + precision_half) / precision_max, MidpointRounding.AwayFromZero),
+                            (int)Math.Round(((g * 65535) + precision_half) / precision_max, MidpointRounding.AwayFromZero),
+                            (int)Math.Round(((b * 65535) + precision_half) / precision_max, MidpointRounding.AwayFromZero)
                         );
                 }
             }
