@@ -1,4 +1,5 @@
 ﻿using Image.ColorType;
+using Image.Jpeg.ColorSpace;
 using Mina.Extension;
 using System;
 using System.Buffers.Binary;
@@ -52,6 +53,8 @@ public class JpegImage : IImageCanvas
         var width = 0;
         var height = 0;
         var precision = 0;
+        var max_h = 0;
+        var max_v = 0;
         (int Bit, uint HuffCode, byte HuffVal)[][][] huffman_codes = [
                 /* 0 = DC */ [[], [], []],
                 /* 1 = AC */ [[], [], []],
@@ -77,7 +80,7 @@ public class JpegImage : IImageCanvas
                     break;
 
                 case MarkerCodes.SOF0:
-                    (width, height, precision, image_components) = ReadBaselineDCTFrame(stream, length);
+                    (width, height, precision, max_h, max_v, image_components) = ReadBaselineDCTFrame(stream, length);
                     break;
 
                 case MarkerCodes.SOS:
@@ -85,8 +88,6 @@ public class JpegImage : IImageCanvas
                         var (comps, _, _, _, _) = ReadStartOfScan(stream, length, huffman_codes, image_components);
 
                         // read ECS
-                        var max_h = image_components.Max(x => x.HorizontalSamplingFactor);
-                        var max_v = image_components.Max(x => x.VerticalSamplingFactor);
                         var mcu_x = (width + ((max_h * 8) - 1)) / (max_h * 8);
                         var mcu_y = (height + ((max_v * 8) - 1)) / (max_v * 8);
                         var max_mcu = mcu_x * mcu_y;
@@ -113,19 +114,7 @@ public class JpegImage : IImageCanvas
                                 _ = ProcessRestartMarker(reader, restart_interval, ++mcu_count, max_mcu, comps);
                             }
                         }
-
-                        return new()
-                        {
-                            Width = width,
-                            Height = height,
-                            Precision = precision,
-                            Canvas = DetermineColorSpace(comps) switch
-                            {
-                                ColorSpaces.Grayscale => ConvertGrayscaleToColor(width, height, precision, comps[0]),
-                                ColorSpaces.YCbCr => ConvertYCbCrToColor(width, height, precision, comps),
-                                _ => throw new NotSupportedException("Unsupported color space."),
-                            }
-                        };
+                        break;
                     }
 
                 default:
@@ -133,7 +122,19 @@ public class JpegImage : IImageCanvas
                     break;
             }
         }
-        throw new NotSupportedException("Missing SOS marker.");
+
+        return new()
+        {
+            Width = width,
+            Height = height,
+            Precision = precision,
+            Canvas = DetermineColorSpace(image_components) switch
+            {
+                Grayscale g => ConvertGrayscaleToColor(width, height, precision, g),
+                YCbCr ycbcr => ConvertYCbCrToColor(width, height, precision, ycbcr, max_h, max_v),
+                _ => throw new NotSupportedException("Unsupported color space."),
+            }
+        };
     }
 
     public static void ReadDefineQuantizationTables(Stream stream, int length, ushort[][] quantization_tables)
@@ -176,7 +177,7 @@ public class JpegImage : IImageCanvas
         }
     }
 
-    public static (int Width, int Height, int Precision, ImageComponent[]) ReadBaselineDCTFrame(Stream stream, int length)
+    public static (int Width, int Height, int Precision, int MaxH, int MaxV, ImageComponent[]) ReadBaselineDCTFrame(Stream stream, int length)
     {
         var sof = stream.ReadExactly(6).AsSpan();
         var precision = sof[0];
@@ -200,7 +201,7 @@ public class JpegImage : IImageCanvas
             .ToArray();
         var max_h = components.Max(x => x.HorizontalSamplingFactor);
         var max_v = components.Max(x => x.VerticalSamplingFactor);
-        return (width, height, precision, components
+        return (width, height, precision, max_h, max_v, components
             .Select(x => new ImageComponent
             {
                 ComponentID = x.ComponentID,
@@ -399,21 +400,27 @@ public class JpegImage : IImageCanvas
         return false;
     }
 
-    public static ColorSpaces DetermineColorSpace(ImageComponent[] image_components)
+    public static IColorSpace DetermineColorSpace(ImageComponent[] image_components)
     {
         if (image_components.Length == 1)
         {
-            return ColorSpaces.Grayscale;
+            return new Grayscale { Gray = image_components[0] };
         }
         else if (image_components.Length == 3)
         {
-            return ColorSpaces.YCbCr;
+            // TODO: Three-component images are assumed to use JFIF YCbCr component identifiers.
+            return new YCbCr
+            {
+                Y = image_components.Where(x => x.ComponentID == 1).First(),
+                Cb = image_components.Where(x => x.ComponentID == 2).First(),
+                Cr = image_components.Where(x => x.ComponentID == 3).First(),
+            };
         }
 
-        return ColorSpaces.Unknown;
+        throw new NotSupportedException("Unsupported color space.");
     }
 
-    public static IColor[][] ConvertGrayscaleToColor(int width, int height, int precision, ImageComponent comp)
+    public static IColor[][] ConvertGrayscaleToColor(int width, int height, int precision, Grayscale grayscale)
     {
         var canvas = new IColor[height][];
         var precision_max = (1 << precision) - 1;
@@ -424,7 +431,7 @@ public class JpegImage : IImageCanvas
             var row = new IColor[width];
             for (var x = 0; x < width; x++)
             {
-                var value = comp.Samples[(y * comp.Width) + x];
+                var value = grayscale.Gray.Samples[(y * grayscale.Gray.Width) + x];
                 if (precision == 8)
                 {
                     row[x] = GrayscaleColor8.FromGray((byte)value);
@@ -440,18 +447,57 @@ public class JpegImage : IImageCanvas
         return canvas;
     }
 
-    public static IColor[][] ConvertYCbCrToColor(int width, int height, int precision, ImageComponent[] comps)
+    public static IColor[][] ConvertYCbCrToColor(int width, int height, int precision, YCbCr ycbcr, int max_h, int max_v)
     {
         var canvas = new IColor[height][];
-        var y_comp = comps.Where(x => x.ComponentID == 1).First();
-        var cb_comp = comps.Where(x => x.ComponentID == 2).First();
-        var cr_comp = comps.Where(x => x.ComponentID == 3).First();
+        var precision_max = (1 << precision) - 1;
+        var precision_half = (1 << (precision - 1)) - 1;
+        var precision_center = (double)(1 << (precision - 1));
+
+        var y_comp = ycbcr.Y;
+        var cb_comp = ycbcr.Cb;
+        var cr_comp = ycbcr.Cr;
 
         for (var y = 0; y < height; y++)
         {
             var row = new IColor[width];
             for (var x = 0; x < width; x++)
             {
+                var y_x = (x * y_comp.HorizontalSamplingFactor) / max_h;
+                var y_y = (y * y_comp.VerticalSamplingFactor) / max_v;
+                var y_value = y_comp.Samples[(y_y * y_comp.Width) + y_x];
+
+                var cb_x = (x * cb_comp.HorizontalSamplingFactor) / max_h;
+                var cb_y = (y * cb_comp.VerticalSamplingFactor) / max_v;
+                var cb_value = cb_comp.Samples[(cb_y * cb_comp.Width) + cb_x];
+
+                var cr_x = (x * cr_comp.HorizontalSamplingFactor) / max_h;
+                var cr_y = (y * cr_comp.VerticalSamplingFactor) / max_v;
+                var cr_value = cr_comp.Samples[(cr_y * cr_comp.Width) + cr_x];
+
+                var cb = cb_value - precision_center;
+                var cr = cr_value - precision_center;
+
+                var r = Math.Clamp(y_value + (1.402 * cr), 0, precision_max);
+                var g = Math.Clamp(y_value - (0.344136 * cb) - (0.714136 * cr), 0, precision_max);
+                var b = Math.Clamp(y_value + (1.772 * cb), 0, precision_max);
+
+                if (precision == 8)
+                {
+                    row[x] = RgbaColor8.FromRgb(
+                            (int)Math.Round(r),
+                            (int)Math.Round(g),
+                            (int)Math.Round(b)
+                        );
+                }
+                else
+                {
+                    row[x] = RgbaColor16.FromRgb(
+                            (int)Math.Round(((r * 65535) + precision_half) / precision_max),
+                            (int)Math.Round(((g * 65535) + precision_half) / precision_max),
+                            (int)Math.Round(((b * 65535) + precision_half) / precision_max)
+                        );
+                }
             }
             canvas[y] = row;
         }
