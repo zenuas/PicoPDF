@@ -56,8 +56,8 @@ public class JpegImage : IImageCanvas
         var max_h = 0;
         var max_v = 0;
         (int Bit, uint HuffCode, byte HuffVal)[][][] huffman_codes = [
-                /* 0 = DC */ [[], [], []],
-                /* 1 = AC */ [[], [], []],
+                /* 0 = DC */ [[], [], [], []],
+                /* 1 = AC */ [[], [], [], []],
             ];
         var quantization_tables = new ushort[4][];
         ImageComponent[] image_components = [];
