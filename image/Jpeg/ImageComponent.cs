@@ -11,5 +11,5 @@ public class ImageComponent
     public (int Bit, uint HuffCode, byte HuffVal)[] DCEntropyCodingTable { get; set; } = [];
     public (int Bit, uint HuffCode, byte HuffVal)[] ACEntropyCodingTable { get; set; } = [];
     public int DcPredictor { get; set; } = 0;
-    public ushort[] Samples { get; set; } = [];
+    public required ushort[] Samples { get; init; } = [];
 }

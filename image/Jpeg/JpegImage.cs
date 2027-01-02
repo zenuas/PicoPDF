@@ -177,14 +177,20 @@ public class JpegImage : IImageCanvas
         var max_h = components.Max(x => x.HorizontalSamplingFactor);
         var max_v = components.Max(x => x.VerticalSamplingFactor);
         return (width, height, precision, max_h, max_v, components
-            .Select(x => new ImageComponent
+            .Select(x =>
             {
-                ComponentID = x.ComponentID,
-                HorizontalSamplingFactor = x.HorizontalSamplingFactor,
-                VerticalSamplingFactor = x.VerticalSamplingFactor,
-                Width = (((width * x.HorizontalSamplingFactor) + max_h) - 1) / max_h,
-                Height = (((height * x.VerticalSamplingFactor) + max_v) - 1) / max_v,
-                QuantizationTableDestinationSelector = x.QuantizationTableDestinationSelector,
+                var comp_width = (((width * x.HorizontalSamplingFactor) + max_h) - 1) / max_h;
+                var comp_height = (((height * x.VerticalSamplingFactor) + max_v) - 1) / max_v;
+                return new ImageComponent
+                {
+                    ComponentID = x.ComponentID,
+                    HorizontalSamplingFactor = x.HorizontalSamplingFactor,
+                    VerticalSamplingFactor = x.VerticalSamplingFactor,
+                    Width = comp_width,
+                    Height = comp_height,
+                    QuantizationTableDestinationSelector = x.QuantizationTableDestinationSelector,
+                    Samples = new ushort[comp_width * comp_height],
+                };
             })
             .ToArray());
     }
@@ -203,7 +209,6 @@ public class JpegImage : IImageCanvas
             var comp = image_components.Where(x => x.ComponentID == scan_component_selector).First();
             comp.DCEntropyCodingTable = huffman_codes[0][table_destination_selector_dcac >> 4];
             comp.ACEntropyCodingTable = huffman_codes[1][table_destination_selector_dcac & 0x0F];
-            comp.Samples = new ushort[comp.Width * comp.Height];
             comps[i] = comp;
         }
         var spectral_start = stream.ReadUByte();
