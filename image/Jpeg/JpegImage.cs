@@ -79,6 +79,10 @@ public class JpegImage : IImageCanvas
                     ReadDefineHuffmanTables(stream, length, huffman_codes);
                     break;
 
+                case MarkerCodes.DRI:
+                    restart_interval = ReadDefineRestartInterval(stream, length);
+                    break;
+
                 case MarkerCodes.SOF0:
                     (width, height, precision, max_h, max_v, image_components) = ReadBaselineDCTFrame(stream, length);
                     break;
@@ -150,6 +154,12 @@ public class JpegImage : IImageCanvas
             if (huffman_size > 256 || length < i) throw new InvalidDataException($"Invalid Huffman table size({huffman_size})");
             huffman_codes[table_class][table_identifier] = HuffmanTable.Build(huffman_codes_of_length, stream.ReadExactly(huffman_size));
         }
+    }
+
+    public static int ReadDefineRestartInterval(Stream stream, int length)
+    {
+        if (length != 4) throw new InvalidDataException("Invalid Restart Interval length");
+        return BinaryPrimitives.ReadUInt16BigEndian(stream.ReadExactly(2).AsSpan());
     }
 
     public static (int Width, int Height, int Precision, int MaxH, int MaxV, ImageComponent[]) ReadBaselineDCTFrame(Stream stream, int length)
